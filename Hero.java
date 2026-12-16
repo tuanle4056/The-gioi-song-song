@@ -2,14 +2,19 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-/** Thành viên đội (Tuấn, Hoa): chỉ số, lên cấp, lưu/tải. */
+/**
+ * Nhân vật điều khiển được. kind: 0 Tuấn, 1 Hoa, 2 GVCN, 3 Hiệu trưởng, 4 Bạn học, 5 Cảnh sát.
+ * Cấp độ được giữ lại giữa các màn (không reset), chỉ tăng khi nhân vật thực sự chiến đấu.
+ */
 public class Hero {
     public String name;
+    public int kind;
     public int lv = 1, exp = 0, expNext;
     public int hp, maxHp, mp, maxMp, atk, def;
     private int gHp, gMp, gAtk, gDef; // chỉ số tăng mỗi cấp
 
-    public Hero(String name, int hp, int mp, int atk, int def, int gHp, int gMp, int gAtk, int gDef) {
+    public Hero(int kind, String name, int hp, int mp, int atk, int def, int gHp, int gMp, int gAtk, int gDef) {
+        this.kind = kind;
         this.name = name;
         this.hp = this.maxHp = hp;
         this.mp = this.maxMp = mp;
@@ -22,12 +27,18 @@ public class Hero {
         expNext = need(1);
     }
 
-    public static Hero tuan() {
-        return new Hero("Tuấn", 30, 8, 6, 1, 12, 3, 3, 1);
-    }
-
-    public static Hero hoa() {
-        return new Hero("Hoa", 28, 12, 5, 1, 9, 4, 2, 1);
+    /** Tạo nhân vật với cấp khởi điểm của họ. */
+    public static Hero make(int kind) {
+        Hero h;
+        switch (kind) {
+            case 0: h = new Hero(0, "Tuấn", 30, 8, 6, 1, 12, 3, 3, 1); break;
+            case 1: h = new Hero(1, "Hoa", 28, 12, 5, 1, 9, 4, 2, 1); h.setLevel(2); break;
+            case 2: h = new Hero(2, "GVCN", 40, 14, 7, 3, 10, 4, 2, 1); h.setLevel(4); break;
+            case 3: h = new Hero(3, "H.Trưởng", 46, 12, 8, 4, 11, 3, 3, 1); h.setLevel(5); break;
+            case 4: h = new Hero(4, "Bạn học", 36, 8, 8, 2, 10, 2, 3, 1); h.setLevel(3); break;
+            default: h = new Hero(5, "Cảnh sát", 44, 8, 9, 4, 11, 2, 3, 1); h.setLevel(5); break;
+        }
+        return h;
     }
 
     private static int need(int lv) {

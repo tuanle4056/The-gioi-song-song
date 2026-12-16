@@ -18,16 +18,21 @@ public class Game extends GameCanvas implements Runnable {
     private static final int B_MENU = 0, B_MSG = 1, B_HELP = 2;
     private static final int N_SAME = 0, N_NEXT = 1, N_ROUND = 2, N_EXIT = 3, N_LOSE = 4;
     private static final int TL = Graphics.TOP | Graphics.LEFT;
+    private static final int RIG_ROUNDS = 6; // trận ép thua: sau chừng này lượt cả đội gục
 
     private static final String[] HNAME = {"GVCN", "Hiệu trưởng", "Bạn học", "Cảnh sát"};
     private static final String[] HDESC = {
-        "hồi 35% HP cho cả đội.",
-        "kết giới, quái gây nửa sát thương trong 3 lượt.",
+        "hồi máu cho cả đội (mạnh theo cấp GVCN).",
+        "kết giới, quái gây nửa sát thương vài lượt.",
         "lao vào đánh trợ, gây sát thương.",
         "hú còi, quái bị choáng 1 lượt."
     };
+    // NPC trên bản đồ (loại 0..6)
     private static final int[] BODY = {0xFF66AA, 0x22AA66, 0x884488, 0xEE9933, 0x2244AA, 0x884444, 0x333333};
     private static final int[] HAIR = {0x221100, 0x666666, 0xCCCCCC, 0x663300, 0x111111, 0x442200, 0xAA2222};
+    // nhân vật điều khiển (kind 0..5)
+    private static final int[] HBODY = {0x2255CC, 0xFF66AA, 0x22AA66, 0x884488, 0xEE9933, 0x2244AA};
+    private static final int[] HHAIR = {0x442200, 0x221100, 0x666666, 0xCCCCCC, 0x663300, 0x111111};
 
     private final Main midlet;
     private Thread thread;
@@ -39,9 +44,10 @@ public class Game extends GameCanvas implements Runnable {
     private Font font, big;
 
     // trạng thái game
+    private Hero[] roster = new Hero[6];
     private Hero tuan, hoa;
-    private boolean hoaIn, love, hasSave;
-    private int gold, potions, st, trainWins, helpers;
+    private boolean hoaIn, love, lastLost;
+    private int gold, potions, st, trainWins, helpers, bonusAtk, bonusDef;
     private int px, py, pdir;
     private WorldMap[] maps = new WorldMap[6];
     private WorldMap map;
@@ -53,11 +59,14 @@ public class Game extends GameCanvas implements Runnable {
     private String[] script;
     private int sp, cutReturn, cutBg, flashT;
     private String cutName = "", cutText = "";
+    private int[] nextTeam;
 
     // chiến đấu
     private Monster foe;
-    private int battleNext = -1;
-    private int bPhase, bNext, bSel, bActor, bUsed, bShield, bHelpSel;
+    private Hero[] bt = new Hero[1];
+    private boolean bExplicit;
+    private int battleNext = -1, lossMode, foeId;
+    private int bPhase, bNext, bSel, bActor, bUsed, bShield, bHelpSel, bRound, potBackup;
     private String bMsg = "";
 
     public Game(Main midlet) {
@@ -70,6 +79,8 @@ public class Game extends GameCanvas implements Runnable {
         big = Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_BOLD, Font.SIZE_LARGE);
         hasSave = checkSave();
     }
+
+    private boolean hasSave;
 
     protected void sizeChanged(int ww, int hh) {
         w = ww;
@@ -129,15 +140,16 @@ public class Game extends GameCanvas implements Runnable {
         return v;
     }
 
+    /** Phím: D-pad, 2/4/6/8/5 (như bàn phím số), WASD + E (bàn phím QWERTY của E72). */
     private int bit(int kc) {
         switch (kc) {
-            case 'w': case 'W': return K_UP;
-            case 's': case 'S': return K_DOWN;
-            case 'a': case 'A': return K_LEFT;
-            case 'd': case 'D': return K_RIGHT;
-            case 'e': case 'E': case ' ': case 10: case 13: return K_OK;
-            case 'i': case 'I': case -6: return K_MENU;
-            case 'q': case 'Q': case -7: return K_BACK;
+            case '2': case 'w': case 'W': return K_UP;
+            case '8': case 's': case 'S': return K_DOWN;
+            case '4': case 'a': case 'A': return K_LEFT;
+            case '6': case 'd': case 'D': return K_RIGHT;
+            case '5': case 'e': case 'E': case ' ': case 10: case 13: return K_OK;
+            case '*': case 'i': case 'I': case -6: return K_MENU;
+            case '#': case 'q': case 'Q': case -7: return K_BACK;
         }
         int ga;
         try {
@@ -198,16 +210,12 @@ public class Game extends GameCanvas implements Runnable {
         return v;
     }
 
-    private int partySize() {
-        return hoaIn ? 2 : 1;
-    }
-
+    /** Hồi HP/MP cho mọi nhân vật; ai đang gục thì được đứng dậy. */
     private void healParty(int pct) {
-        tuan.hp = Math.min(tuan.maxHp, tuan.hp + tuan.maxHp * pct / 100);
-        tuan.mp = Math.min(tuan.maxMp, tuan.mp + tuan.maxMp * pct / 100);
-        if (hoaIn) {
-            hoa.hp = Math.min(hoa.maxHp, hoa.hp + hoa.maxHp * pct / 100);
-            hoa.mp = Math.min(hoa.maxMp, hoa.mp + hoa.maxMp * pct / 100);
+        for (int i = 0; i < roster.length; i++) {
+            Hero r = roster[i];
+            r.hp = Math.min(r.maxHp, Math.max(1, r.hp) + r.maxHp * pct / 100);
+            r.mp = Math.min(r.maxMp, r.mp + r.maxMp * pct / 100);
         }
     }
 
@@ -264,15 +272,20 @@ public class Game extends GameCanvas implements Runnable {
     }
 
     private void newGame() {
-        tuan = Hero.tuan();
-        hoa = null;
+        for (int i = 0; i < roster.length; i++) roster[i] = Hero.make(i);
+        tuan = roster[0];
+        hoa = roster[1];
         hoaIn = false;
         love = false;
+        lastLost = false;
         gold = 20;
         potions = 3;
         st = 0;
         trainWins = 0;
         helpers = 0;
+        bonusAtk = 0;
+        bonusDef = 0;
+        nextTeam = null;
         pdir = 3;
         warp(0, 7, 6);
         state = MAP;
@@ -343,7 +356,7 @@ public class Game extends GameCanvas implements Runnable {
         } else if (tile == WorldMap.SHOP) {
             toast("Cửa hàng: nhấn OK mua thuốc (20 vàng)");
         } else if (tile == WorldMap.GRASS && U.rnd(100) < 10) {
-            startBattle(Monster.spawn(map.id), -1);
+            startBattle(Monster.spawn(map.id), -1, 0);
         }
     }
 
@@ -381,7 +394,6 @@ public class Game extends GameCanvas implements Runnable {
         int tile = map.t[py][px];
         if (tile == WorldMap.INN) {
             healParty(100);
-            if (hoaIn && hoa.hp <= 0) hoa.hp = 1;
             saveGame();
             toast("Đã nghỉ ngơi: hồi đầy HP/MP và lưu game");
         } else if (tile == WorldMap.SHOP) {
@@ -404,7 +416,8 @@ public class Game extends GameCanvas implements Runnable {
         if ((pr & K_RIGHT) != 0) menuSel = (menuSel + 1) % 3;
         if ((pr & K_OK) != 0) {
             if (menuSel == 0) {
-                Hero t = mostWounded();
+                Hero t = tuan;
+                if (hoaIn && hoa.hp * 100 / hoa.maxHp < tuan.hp * 100 / tuan.maxHp) t = hoa;
                 if (potions > 0 && t.hp < t.maxHp) {
                     potions--;
                     t.hp = Math.min(t.maxHp, t.hp + 40);
@@ -468,8 +481,6 @@ public class Game extends GameCanvas implements Runnable {
         } else if (cmd.equals("st")) {
             st = toInt(a[1]);
         } else if (cmd.equals("join")) {
-            hoa = Hero.hoa();
-            hoa.setLevel(Math.max(2, tuan.lv));
             hoaIn = true;
         } else if (cmd.equals("leave")) {
             hoaIn = false;
@@ -479,9 +490,24 @@ public class Game extends GameCanvas implements Runnable {
             healParty(toInt(a[1]));
         } else if (cmd.equals("love")) {
             love = toInt(a[1]) == 1;
+        } else if (cmd.equals("team")) {
+            nextTeam = new int[a.length - 1];
+            for (int i = 1; i < a.length; i++) nextTeam[i - 1] = toInt(a[i]);
+        } else if (cmd.equals("gold")) {
+            gold += toInt(a[1]);
+        } else if (cmd.equals("potion")) {
+            potions += toInt(a[1]);
+        } else if (cmd.equals("bonus")) {
+            if (a[1].equals("atk")) bonusAtk += toInt(a[2]);
+            else bonusDef += toInt(a[2]);
+        } else if (cmd.equals("iflost")) {
+            if (lastLost) {
+                script = Story.S[toInt(a[1])];
+                sp = 0;
+            }
         } else if (cmd.equals("battle")) {
             script = null;
-            startBattle(Monster.boss(toInt(a[1])), toInt(a[2]));
+            startBattle(Monster.boss(toInt(a[1])), toInt(a[2]), a.length > 3 ? toInt(a[3]) : 0);
         } else if (cmd.equals("ending")) {
             script = null;
             state = END;
@@ -491,20 +517,54 @@ public class Game extends GameCanvas implements Runnable {
     // ================================================================ chiến đấu
 
     private Hero actor() {
-        return bActor == 0 ? tuan : hoa;
+        return bt[bActor];
+    }
+
+    private boolean tuanIn() {
+        for (int i = 0; i < bt.length; i++) if (bt[i] == tuan) return true;
+        return false;
+    }
+
+    private boolean allDown() {
+        for (int i = 0; i < bt.length; i++) if (bt[i].alive()) return false;
+        return true;
     }
 
     private int atkOf(Hero hr) {
-        return (hr == tuan && love) ? hr.atk * 5 / 2 : hr.atk;
+        int a = hr.atk + (hr == tuan ? bonusAtk : 0);
+        return (hr == tuan && love) ? a * 3 / 2 : a;
     }
 
     private int defOf(Hero hr) {
-        return (hr == tuan && love) ? hr.def * 2 : hr.def;
+        int d = hr.def + (hr == tuan ? bonusDef : 0);
+        return (hr == tuan && love) ? d * 5 / 4 : d;
     }
 
-    /** Người phụ giúp chỉ có mặt khi Tuấn còn ở thế giới có thầy cô, bạn bè (st 2-4), và không dùng được với boss. */
+    private int skillCost(Hero hr) {
+        switch (hr.kind) {
+            case 0: return love ? 4 : 5;
+            case 1: return 6;
+            case 2: return 8;
+            case 3: return 8;
+            case 4: return 4;
+        }
+        return 6;
+    }
+
+    private String skillLabel(Hero hr) {
+        switch (hr.kind) {
+            case 0: return (love ? "Tình Yêu " : "Quyền Lực ") + skillCost(hr) + "MP";
+            case 1: return "Chữa lành " + skillCost(hr) + "MP";
+            case 2: return "Hồi sức " + skillCost(hr) + "MP";
+            case 3: return "Kết giới " + skillCost(hr) + "MP";
+            case 4: return "Liên hoàn " + skillCost(hr) + "MP";
+        }
+        return "Còi hú " + skillCost(hr) + "MP";
+    }
+
+    /** Người phụ giúp chỉ dùng khi Tuấn là chính ở thế giới có thầy cô, bạn bè (st 2-4) và quái thường. */
     private boolean helpersOK() {
-        return st >= 2 && st <= 4 && foe.boss == 0;
+        return st >= 2 && st <= 4 && foe.boss == 0 && !bExplicit && tuanIn();
     }
 
     private int[] helperList() {
@@ -518,21 +578,59 @@ public class Game extends GameCanvas implements Runnable {
     }
 
     private Hero mostWounded() {
-        if (hoaIn && hoa.alive() && hoa.hp * 100 / hoa.maxHp < tuan.hp * 100 / tuan.maxHp) return hoa;
-        return tuan;
+        Hero best = null;
+        for (int i = 0; i < bt.length; i++) {
+            Hero c = bt[i];
+            if (!c.alive()) continue;
+            if (best == null || c.hp * 100 / c.maxHp < best.hp * 100 / best.maxHp) best = c;
+        }
+        return best != null ? best : bt[0];
     }
 
-    private void startBattle(Monster m, int next) {
+    private Hero[] buildTeam(int[] idx) {
+        Hero[] t;
+        if (idx != null) {
+            t = new Hero[idx.length];
+            for (int i = 0; i < idx.length; i++) t[i] = roster[idx[i]];
+        } else if (hoaIn) {
+            t = new Hero[] {tuan, hoa};
+        } else {
+            t = new Hero[] {tuan};
+        }
+        for (int i = 0; i < t.length; i++) if (t[i].hp <= 0) t[i].hp = 1;
+        return t;
+    }
+
+    private void startBattle(Monster m, int next, int mode) {
         foe = m;
+        foeId = m.boss;
         battleNext = next;
+        lossMode = mode;
+        bExplicit = (nextTeam != null);
+        bt = buildTeam(nextTeam);
+        nextTeam = null;
+        potBackup = potions;
         bUsed = 0;
         bShield = 0;
+        bRound = 0;
         bActor = 0;
         bSel = 0;
         state = BATTLE;
         held = 0;
         if (m.boss > 0) say(m.name + " chặn đường! Trận chiến bắt đầu.", N_ROUND);
         else say("Một " + m.name + " (Lv" + m.lv + ") xuất hiện!", N_ROUND);
+    }
+
+    private void retryBattle() {
+        foe = Monster.boss(foeId);
+        for (int i = 0; i < bt.length; i++) {
+            bt[i].hp = bt[i].maxHp;
+            bt[i].mp = bt[i].maxMp;
+        }
+        bUsed = 0;
+        bShield = 0;
+        bRound = 0;
+        say("Cả đội gượng dậy, quyết thử lại!", N_ROUND);
     }
 
     private void say(String s, int next) {
@@ -543,11 +641,13 @@ public class Game extends GameCanvas implements Runnable {
 
     private void menu() {
         bPhase = B_MENU;
-        bMsg = "Lượt của " + actor().name + ".";
+        bMsg = "Lượt của " + actor().name + " (MP " + actor().mp + ").";
     }
 
     private void beginRound() {
+        bRound++;
         bActor = 0;
+        while (bActor < bt.length - 1 && !bt[bActor].alive()) bActor++;
         bSel = 0;
         menu();
     }
@@ -584,22 +684,24 @@ public class Game extends GameCanvas implements Runnable {
                 nextActor();
                 break;
             case N_ROUND:
-                if (love && tuan.alive()) tuan.hp = Math.min(tuan.maxHp, tuan.hp + tuan.maxHp / 10);
+                if (love && tuan.alive()) tuan.hp = Math.min(tuan.maxHp, tuan.hp + tuan.maxHp * 4 / 100);
                 beginRound();
                 break;
             case N_EXIT:
-                exitBattle();
+                leaveBattle(false);
                 break;
             case N_LOSE:
-                state = OVER;
+                if (lossMode == 1) leaveBattle(true);
+                else if (lossMode == 2) retryBattle();
+                else state = OVER;
                 break;
         }
     }
 
     private void nextActor() {
         bActor++;
-        while (bActor < partySize() && !actor().alive()) bActor++;
-        if (bActor >= partySize()) {
+        while (bActor < bt.length && !bt[bActor].alive()) bActor++;
+        if (bActor >= bt.length) {
             enemyTurn();
         } else {
             bSel = 0;
@@ -607,12 +709,13 @@ public class Game extends GameCanvas implements Runnable {
         }
     }
 
-    private void exitBattle() {
+    private void leaveBattle(boolean lost) {
         int n = battleNext;
         battleNext = -1;
         foe = null;
         moveCd = 250;
-        if (hoaIn && hoa.hp <= 0) hoa.hp = 1;
+        lastLost = lost;
+        for (int i = 0; i < roster.length; i++) if (roster[i].hp <= 0) roster[i].hp = 1;
         state = MAP;
         if (n >= 0) runScript(n, MAP);
     }
@@ -625,31 +728,13 @@ public class Game extends GameCanvas implements Runnable {
                 hit(d, a.name + " tấn công " + foe.name + ", gây " + d + " sát thương.");
                 break;
             }
-            case 1: {
-                if (a == tuan) {
-                    int cost = love ? 0 : 5;
-                    if (a.mp < cost) {
-                        say("Không đủ MP!", N_SAME);
-                    } else {
-                        a.mp -= cost;
-                        int d = Math.max(1, atkOf(a) * 2 + U.rnd(6) - foe.def / 3);
-                        hit(d, "Tuấn tung " + (love ? "Quyền Tình Yêu" : "Quyền Lực") + ", gây " + d + " sát thương!");
-                    }
-                } else {
-                    if (a.mp < 6) {
-                        say("Không đủ MP!", N_SAME);
-                    } else {
-                        a.mp -= 6;
-                        Hero t = mostWounded();
-                        int before = t.hp;
-                        t.hp = Math.min(t.maxHp, t.hp + 18 + a.lv * 4);
-                        say("Hoa chữa lành cho " + t.name + ", hồi " + (t.hp - before) + " HP.", N_NEXT);
-                    }
-                }
+            case 1:
+                useSkill(a);
                 break;
-            }
             case 2: {
-                if (potions <= 0) {
+                if (!tuanIn()) {
+                    say("Không dùng được thuốc khi không điều khiển Tuấn!", N_SAME);
+                } else if (potions <= 0) {
                     say("Hết thuốc rồi!", N_SAME);
                 } else {
                     potions--;
@@ -682,22 +767,75 @@ public class Game extends GameCanvas implements Runnable {
         }
     }
 
+    private void useSkill(Hero a) {
+        int cost = skillCost(a);
+        if (a.mp < cost) {
+            say("Không đủ MP!", N_SAME);
+            return;
+        }
+        a.mp -= cost;
+        switch (a.kind) {
+            case 0: {
+                int d = Math.max(1, atkOf(a) * 2 + U.rnd(6) - foe.def / 3);
+                hit(d, "Tuấn tung " + (love ? "Quyền Tình Yêu" : "Quyền Lực") + ", gây " + d + " sát thương!");
+                break;
+            }
+            case 1: {
+                Hero t = mostWounded();
+                int before = t.hp;
+                t.hp = Math.min(t.maxHp, t.hp + 18 + a.lv * 4);
+                say("Hoa chữa lành cho " + t.name + ", hồi " + (t.hp - before) + " HP.", N_NEXT);
+                break;
+            }
+            case 2: {
+                int amt = 10 + a.lv * 3;
+                for (int i = 0; i < bt.length; i++) {
+                    if (bt[i].alive()) bt[i].hp = Math.min(bt[i].maxHp, bt[i].hp + amt);
+                }
+                say("GVCN niệm phép hồi sức: cả đội hồi " + amt + " HP.", N_NEXT);
+                break;
+            }
+            case 3: {
+                bShield = Math.max(bShield, 2);
+                say("Hiệu trưởng dựng kết giới: quái gây nửa sát thương trong 2 lượt.", N_NEXT);
+                break;
+            }
+            case 4: {
+                int d = Math.max(1, atkOf(a) * 3 / 2 + U.rnd(5) - foe.def / 3);
+                hit(d, "Bạn học tung đòn liên hoàn, gây " + d + " sát thương!");
+                break;
+            }
+            default: {
+                if (foe.rigged) {
+                    say("Còi hú không có tác dụng với " + foe.name + "!", N_NEXT);
+                } else {
+                    foe.stun = 1;
+                    say("Cảnh sát hú còi! " + foe.name + " bị choáng.", N_NEXT);
+                }
+                break;
+            }
+        }
+    }
+
+    /** Trợ giúp (khi Tuấn là chính): sức mạnh tính theo cấp của chính họ, cấp này được giữ nguyên. */
     private void useHelper(int id) {
         bUsed |= 1 << id;
         switch (id) {
             case 0: {
-                tuan.hp = Math.min(tuan.maxHp, tuan.hp + tuan.maxHp * 35 / 100);
-                if (hoaIn && hoa.alive()) hoa.hp = Math.min(hoa.maxHp, hoa.hp + hoa.maxHp * 35 / 100);
-                say("GVCN niệm phép hồi sức: cả đội hồi 35% HP.", N_SAME);
+                int amt = 8 + roster[2].lv * 5;
+                for (int i = 0; i < bt.length; i++) {
+                    if (bt[i].alive()) bt[i].hp = Math.min(bt[i].maxHp, bt[i].hp + amt);
+                }
+                say("GVCN niệm phép hồi sức: cả đội hồi " + amt + " HP.", N_SAME);
                 break;
             }
             case 1: {
-                bShield = 3;
-                say("Hiệu trưởng dựng kết giới: quái gây nửa sát thương trong 3 lượt.", N_SAME);
+                bShield = 2 + roster[3].lv / 4;
+                say("Hiệu trưởng dựng kết giới: quái gây nửa sát thương trong " + bShield + " lượt.", N_SAME);
                 break;
             }
             case 2: {
-                int d = 6 + tuan.lv * 3 + U.rnd(5);
+                int d = 8 + roster[4].lv * 3 + U.rnd(5);
                 damageFoe(d);
                 if (foe.hp <= 0) win();
                 else say("Bạn học lao vào đánh trợ, gây " + d + " sát thương!", N_SAME);
@@ -713,11 +851,10 @@ public class Game extends GameCanvas implements Runnable {
 
     private void damageFoe(int d) {
         foe.hp -= d;
-        // Yêu Vương Khổng Lồ: trước khi có Sức Mạnh Tình Yêu thì không thể hạ được (theo cốt truyện)
-        if (foe.boss == 6 && !love) {
-            int floor = foe.maxHp * 85 / 100;
-            if (foe.hp < floor) foe.hp = floor;
-        }
+        int floor = 0;
+        if (foe.boss == 6 && !love) floor = foe.maxHp * 85 / 100; // Yêu Vương Khổng Lồ: chưa có Sức Mạnh Tình Yêu thì không hạ được
+        else if (foe.rigged) floor = foe.maxHp * 70 / 100;        // trận ép thua
+        if (floor > 0 && foe.hp < floor) foe.hp = floor;
     }
 
     private void hit(int d, String text) {
@@ -732,8 +869,13 @@ public class Game extends GameCanvas implements Runnable {
         gold += gd;
         String m = (foe.boss == 5) ? "Yêu Vương loạng choạng, dường như sắp gục ngã..." : foe.name + " gục ngã!";
         if (ex > 0 || gd > 0) m += " +" + ex + " EXP, +" + gd + " vàng.";
-        if (tuan.addExp(ex) > 0) m += " Tuấn lên cấp " + tuan.lv + "!";
-        if (hoaIn && hoa.alive() && hoa.addExp(ex) > 0) m += " Hoa lên cấp " + hoa.lv + "!";
+        for (int i = 0; i < bt.length; i++) {
+            Hero r = bt[i];
+            if (!r.alive()) continue;
+            // trận thường (Tuấn là chính): chỉ Tuấn lên cấp, cấp của người khác giữ nguyên
+            if (!bExplicit && r != tuan) continue;
+            if (r.addExp(ex) > 0) m += " " + r.name + " lên cấp " + r.lv + "!";
+        }
         if (foe.boss == 0 && U.rnd(100) < 20) {
             potions++;
             m += " Nhặt được 1 thuốc.";
@@ -747,8 +889,17 @@ public class Game extends GameCanvas implements Runnable {
     }
 
     private Hero pickTarget() {
-        if (hoaIn && hoa.alive() && U.rnd(100) < 40) return hoa;
-        return tuan;
+        int n = 0;
+        for (int i = 0; i < bt.length; i++) if (bt[i].alive()) n++;
+        if (n == 0) return null;
+        int k = U.rnd(n);
+        for (int i = 0; i < bt.length; i++) {
+            if (bt[i].alive()) {
+                if (k == 0) return bt[i];
+                k--;
+            }
+        }
+        return bt[0];
     }
 
     private void enemyTurn() {
@@ -757,24 +908,40 @@ public class Game extends GameCanvas implements Runnable {
             say(foe.name + " đang choáng, không thể hành động!", N_ROUND);
             return;
         }
-        Hero t = pickTarget();
-        int d = Math.max(1, foe.atk - defOf(t) + U.rnd(3));
-        if (bShield > 0) {
-            d = Math.max(1, d / 2);
-            bShield--;
+        if (foe.rigged && bRound >= RIG_ROUNDS) {
+            for (int i = 0; i < bt.length; i++) bt[i].hp = 0;
+            say(foe.name + " áp đảo hoàn toàn! Cả đội gục ngã...", N_LOSE);
+            return;
         }
-        t.hp -= d;
-        if (t.hp < 0) t.hp = 0;
-        String m = foe.name + " tấn công " + t.name + ", gây " + d + " sát thương.";
-        if (!tuan.alive()) {
-            if (foe.boss == 6 && !love) {
+        boolean[] was = new boolean[bt.length];
+        for (int i = 0; i < bt.length; i++) was[i] = bt[i].alive();
+        String m = "";
+        int hits = Math.max(1, foe.hits);
+        for (int k = 0; k < hits; k++) {
+            Hero t = pickTarget();
+            if (t == null) break;
+            int fatk = foe.atk;
+            if (foe.boss == 6 && !love) fatk = fatk * 3 / 2; // trước khi có Sức Mạnh Tình Yêu: Tuấn bị đánh bay rất nhanh
+            int d = Math.max(1, fatk - defOf(t) + U.rnd(3));
+            if (bShield > 0) d = Math.max(1, d / 2);
+            t.hp = Math.max(0, t.hp - d);
+            m += (m.length() == 0 ? foe.name + " tấn công: " : ", ") + t.name + " -" + d;
+        }
+        if (bShield > 0) bShield--;
+        m += ".";
+        for (int i = 0; i < bt.length; i++) {
+            if (was[i] && !bt[i].alive()) m += " " + bt[i].name + " ngã xuống!";
+        }
+        boolean tIn = tuanIn();
+        boolean lost = tIn ? !tuan.alive() : allDown();
+        if (lost) {
+            if (tIn && foe.boss == 6 && !love) {
                 startLove();
                 return;
             }
-            say(m + " Tuấn đã gục ngã...", N_LOSE);
+            say(m + " Cả đội đã gục ngã...", N_LOSE);
             return;
         }
-        if (t == hoa && !hoa.alive()) m += " Hoa ngã xuống!";
         say(m, N_ROUND);
     }
 
@@ -783,7 +950,12 @@ public class Game extends GameCanvas implements Runnable {
         love = true;
         tuan.hp = tuan.maxHp;
         tuan.mp = tuan.maxMp;
-        bMsg = "Sức mạnh tình yêu bùng cháy trong Tuấn!";
+        String refund = "";
+        if (potions < potBackup) {
+            potions = potBackup;
+            refund = " (Thuốc đã dùng được hoàn lại.)";
+        }
+        bMsg = "Sức mạnh tình yêu bùng cháy trong Tuấn!" + refund;
         bNext = N_ROUND;
         bPhase = B_MSG;
         runScript(Story.S_LOVE, BATTLE);
@@ -794,11 +966,11 @@ public class Game extends GameCanvas implements Runnable {
         love = false;
         battleNext = -1;
         foe = null;
-        tuan.hp = Math.max(1, tuan.maxHp / 2);
-        tuan.mp = tuan.maxMp / 2;
-        if (hoaIn) {
-            hoa.hp = Math.max(1, hoa.maxHp / 2);
-            hoa.mp = hoa.maxMp / 2;
+        nextTeam = null;
+        for (int i = 0; i < roster.length; i++) {
+            Hero r = roster[i];
+            r.hp = Math.max(1, r.maxHp / 2);
+            r.mp = r.maxMp / 2;
         }
         if (st <= 3) warp(1, 10, 10);
         else if (st == 4) warp(4, 2, 12);
@@ -825,18 +997,19 @@ public class Game extends GameCanvas implements Runnable {
         try {
             ByteArrayOutputStream bo = new ByteArrayOutputStream();
             DataOutputStream o = new DataOutputStream(bo);
-            o.writeInt(1);
+            o.writeInt(2);
             o.writeInt(st);
             o.writeInt(trainWins);
             o.writeInt(helpers);
             o.writeInt(gold);
             o.writeInt(potions);
+            o.writeInt(bonusAtk);
+            o.writeInt(bonusDef);
             o.writeInt(map.id);
             o.writeInt(px);
             o.writeInt(py);
             o.writeBoolean(hoaIn);
-            tuan.write(o);
-            if (hoaIn) hoa.write(o);
+            for (int i = 0; i < roster.length; i++) roster[i].write(o);
             byte[] b = bo.toByteArray();
             RecordStore rs = RecordStore.openRecordStore("rpgsave", true);
             if (rs.getNumRecords() == 0) rs.addRecord(b, 0, b.length);
@@ -855,24 +1028,31 @@ public class Game extends GameCanvas implements Runnable {
             byte[] b = rs.getRecord(1);
             rs.closeRecordStore();
             DataInputStream in = new DataInputStream(new ByteArrayInputStream(b));
-            in.readInt();
+            if (in.readInt() != 2) {
+                hasSave = false;
+                toast("Dữ liệu cũ, hãy chơi mới");
+                return;
+            }
             st = in.readInt();
             trainWins = in.readInt();
             helpers = in.readInt();
             gold = in.readInt();
             potions = in.readInt();
+            bonusAtk = in.readInt();
+            bonusDef = in.readInt();
             int mid = in.readInt();
             int x = in.readInt();
             int y = in.readInt();
             hoaIn = in.readBoolean();
-            tuan = Hero.tuan();
-            tuan.read(in);
-            hoa = null;
-            if (hoaIn) {
-                hoa = Hero.hoa();
-                hoa.read(in);
+            for (int i = 0; i < roster.length; i++) {
+                roster[i] = Hero.make(i);
+                roster[i].read(in);
             }
+            tuan = roster[0];
+            hoa = roster[1];
             love = false;
+            lastLost = false;
+            nextTeam = null;
             pdir = 1;
             warp(mid, x, y);
             state = MAP;
@@ -960,8 +1140,8 @@ public class Game extends GameCanvas implements Runnable {
             drawCenter(g, (i == tSel ? "> " : "  ") + items[i], y + i * (fh + 6));
         }
         g.setColor(0xAAAAAA);
-        drawCenter(g, "D-pad/WASD: di chuyển   OK/E: chọn", h * 2 / 3 + 6);
-        drawCenter(g, "Menu/I: trạng thái   Back/Q: thoát", h * 2 / 3 + 6 + fh + 2);
+        drawCenter(g, "D-pad/2468/WASD: di chuyển   OK/5/E: chọn", h * 2 / 3 + 6);
+        drawCenter(g, "Menu/*/I: trạng thái   Back/#/Q: thoát", h * 2 / 3 + 6 + fh + 2);
     }
 
     private void drawMap(Graphics g) {
@@ -983,7 +1163,7 @@ public class Game extends GameCanvas implements Runnable {
                 drawPerson(g, n[1] * TS - camX, n[2] * TS - camY, n[3], 1);
             }
         }
-        drawHeroSprite(g, px * TS - camX, py * TS - camY);
+        drawChar(g, px * TS - camX, py * TS - camY, HBODY[0], HHAIR[0], pdir);
 
         int fh = font.getHeight();
         g.setColor(0x000000);
@@ -1106,10 +1286,6 @@ public class Game extends GameCanvas implements Runnable {
         }
     }
 
-    private void drawHeroSprite(Graphics g, int sx, int sy) {
-        drawChar(g, sx, sy, 0x2255CC, 0x442200, pdir == 0 ? 0 : (pdir == 1 ? 1 : (pdir == 2 ? 2 : 3)));
-    }
-
     private void drawCut(Graphics g) {
         if (cutBg == 1) {
             g.setColor(0x000000);
@@ -1168,11 +1344,9 @@ public class Game extends GameCanvas implements Runnable {
         g.setColor(hr.alive() ? 0xFFFFFF : 0x888888);
         g.drawString(hr.name + " " + hr.hp + "/" + hr.maxHp, x, y, TL);
         y += fh;
-        drawBar(g, x, y, bw, 5, hr.hp, hr.maxHp, 0x33BB33);
-        y += 7;
-        g.setColor(0x99BBFF);
-        g.drawString("MP " + hr.mp + "/" + hr.maxMp, x, y, TL);
-        return y + fh + 2;
+        drawBar(g, x, y, bw, 4, hr.hp, hr.maxHp, 0x33BB33);
+        drawBar(g, x, y + 5, bw, 3, hr.mp, hr.maxMp, 0x3377DD);
+        return y + 12;
     }
 
     private void drawBattle(Graphics g) {
@@ -1205,10 +1379,12 @@ public class Game extends GameCanvas implements Runnable {
         }
 
         // đội
-        int hy = ground + 14;
         boolean pick = (bPhase != B_MSG) && state == BATTLE;
-        if (hoaIn) drawFighter(g, w / 8 + 34, hy - 6, 0xFF66AA, 0x221100, hoa.alive(), pick && bActor == 1);
-        drawFighter(g, w / 8 + 6, hy, 0x2255CC, 0x442200, true, pick && bActor == 0);
+        for (int i = bt.length - 1; i >= 0; i--) {
+            Hero hr = bt[i];
+            drawFighter(g, 16 + i * 25, ground + 14 - (i % 2) * 6, HBODY[hr.kind], HHAIR[hr.kind],
+                    hr.alive(), pick && bActor == i);
+        }
 
         // thông tin quái (trái trên)
         g.setColor(0xFFFFFF);
@@ -1219,8 +1395,7 @@ public class Game extends GameCanvas implements Runnable {
         int bw = Math.max(90, w * 30 / 100);
         int x0 = w - bw - 4;
         int y = 4;
-        y = drawInfo(g, tuan, x0, y, bw);
-        if (hoaIn) drawInfo(g, hoa, x0, y, bw);
+        for (int i = 0; i < bt.length; i++) y = drawInfo(g, bt[i], x0, y, bw);
 
         // bảng điều khiển
         int py2 = sh;
@@ -1255,8 +1430,9 @@ public class Game extends GameCanvas implements Runnable {
             for (int i = 0; i < hl.length; i++) items[i] = HNAME[hl[i]];
             cur = bHelpSel;
         } else {
-            String skill = (bActor == 0 && tuan != null) ? (love ? "Quyền Tình Yêu" : "Quyền Lực 5MP") : "Chữa lành 6MP";
-            items = new String[] {"Đánh", skill, "Thuốc x" + potions, "Trợ giúp", "Chạy"};
+            Hero a = bt[clamp(bActor, 0, bt.length - 1)];
+            String pot = tuanIn() ? "Thuốc x" + potions : "Thuốc (khóa)";
+            items = new String[] {"Đánh", skillLabel(a), pot, helperList().length > 0 ? "Trợ giúp" : "Trợ giúp (-)", "Chạy"};
             cur = bSel;
         }
         int mx = mw + 6, my = py2 + 6;
@@ -1280,8 +1456,8 @@ public class Game extends GameCanvas implements Runnable {
         g.drawString("Trạng thái", w / 2, m + 3, Graphics.TOP | Graphics.HCENTER);
         g.setFont(font);
         int y = m + 6 + big.getHeight();
-        heroLines(g, tuan, m + 8, y, fh);
-        if (hoaIn) heroLines(g, hoa, w / 2 + 2, y, fh);
+        heroLines(g, tuan, m + 8, y, fh, bonusAtk, bonusDef);
+        if (hoaIn) heroLines(g, hoa, w / 2 + 2, y, fh, 0, 0);
         y += 5 * (fh + 1) + 4;
         g.setColor(0xFFFFFF);
         g.drawString("Vàng: " + gold + "   Thuốc: " + potions, m + 8, y, TL);
@@ -1307,7 +1483,7 @@ public class Game extends GameCanvas implements Runnable {
         }
     }
 
-    private void heroLines(Graphics g, Hero hr, int x, int y, int fh) {
+    private void heroLines(Graphics g, Hero hr, int x, int y, int fh, int ba, int bd) {
         g.setColor(0xFFFFFF);
         g.drawString(hr.name + "  Lv" + hr.lv, x, y, TL);
         y += fh + 1;
@@ -1315,7 +1491,7 @@ public class Game extends GameCanvas implements Runnable {
         y += fh + 1;
         g.drawString("MP " + hr.mp + "/" + hr.maxMp, x, y, TL);
         y += fh + 1;
-        g.drawString("ATK " + hr.atk + "  DEF " + hr.def, x, y, TL);
+        g.drawString("ATK " + (hr.atk + ba) + "  DEF " + (hr.def + bd), x, y, TL);
         y += fh + 1;
         g.drawString("EXP " + hr.exp + "/" + hr.expNext, x, y, TL);
     }
@@ -1326,7 +1502,7 @@ public class Game extends GameCanvas implements Runnable {
         g.fillRect(0, 0, w, h);
         g.setFont(big);
         g.setColor(0xCC3333);
-        drawCenter(g, "TUẤN ĐÃ GỤC NGÃ", h / 3);
+        drawCenter(g, "ĐỘI ĐÃ GỤC NGÃ", h / 3);
         g.setFont(font);
         g.setColor(0xFFFFFF);
         drawCenter(g, "Mất nửa số vàng.", h / 2);
