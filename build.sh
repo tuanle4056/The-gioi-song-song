@@ -102,11 +102,12 @@ javac -encoding UTF-8 -source 1.3 -target 1.1 -cp build/stubs.jar -d build/class
 jar cfm build/in.jar MANIFEST.MF -C build/classes .
 
 # --- Preverify (bắt buộc với J2ME) bằng ProGuard ---
+# Lưu ý: đường dẫn trong file .pro tính theo thư mục chứa file .pro (tức build/)
 cat > build/proguard.pro <<'PRO'
--injars build/in.jar
--outjars build/RPG.jar
+-injars in.jar
+-outjars RPG.jar
 -libraryjars <java.home>/lib/rt.jar
--libraryjars build/stubs.jar
+-libraryjars stubs.jar
 -microedition
 -dontshrink
 -dontoptimize
