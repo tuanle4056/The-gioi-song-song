@@ -134,7 +134,9 @@ public class WorldMap {
                 break;
             case 5:
                 m.setSpecial(4, 3, INN);
+                m.setSpecial(8, 3, SHOP);
                 m.setSpecial(30, 6, INN);
+                m.setSpecial(28, 3, SHOP);
                 break;
         }
         return m;
