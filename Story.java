@@ -8,8 +8,6 @@
  *      bg:n                   0 hiện cảnh, 1 màn đen
  *      map:id:x:y             chuyển bản đồ
  *      st:n                   đặt giai đoạn truyện
- *      join / leave           Hoa vào / rời đội mặc định
- *      helper:n               mở khóa trợ giúp (0 GVCN, 1 Hiệu trưởng, 2 Bạn học, 3 Cảnh sát)
  *      heal:phầnTrăm          hồi HP/MP cho tất cả nhân vật
  *      love:0/1               Sức Mạnh Tình Yêu
  *      team:a:b:c             chọn đội cho trận kế tiếp (0 Tuấn, 1 Hoa, 2 GVCN, 3 Hiệu trưởng, 4 Bạn học, 5 Cảnh sát)
@@ -19,15 +17,16 @@
  *      iflost:kịchBản         nếu trận vừa rồi thua thì nhảy sang kịch bản đó
  *      gold:n / potion:n      thưởng vàng / thuốc
  *      item:id                nhận trang bị vào túi đồ (1 Gậy gỗ, 2 Áo vải)
- *      autoequip:n            nhân vật n tự mang trang bị còn trong túi
+ *      autoequip:n            nhân vật n tự mang trang bị còn trong túi (đủ cấp)
+ *      qdone:n                đánh dấu nhiệm vụ n hoàn thành
  *      ending                 kết thúc game
  *
  * Giai đoạn truyện (st):
- *  0 mở đầu | 1 sân trường | 2 luyện tập | 3 con đê | 4 luyện một mình (Rừng Quỷ)
+ *  0 mở đầu | 1 sân trường | 2 làng quê (luyện tập, nhiệm vụ) | 3 con đê | 4 làng quê (luyện một mình đến Lv45)
  *  5-8 bốn tướng | 9 Yêu Vương | 10 Yêu Vương Khổng Lồ | 11 kết thúc ngoài đời
  */
 public class Story {
-    public static final int LAIR_LV = 9; // cấp tối thiểu của Tuấn để vào Hang
+    public static final int LAIR_LV = 45; // cấp tối thiểu của Tuấn để vào Hang
 
     public static final int S_PROLOGUE = 0, S_PRO2 = 1, S_PRO3 = 2, S_PRO4 = 3,
             S_SCHOOL = 4, S_SCH2 = 5, S_SCH3 = 6, S_SCH4 = 7,
@@ -37,7 +36,8 @@ public class Story {
             S_GOLAIR = 18, S_G1B = 19, S_G2A = 20, S_G2B = 21, S_G3A = 22, S_G3B = 23, S_G4 = 24, S_G4C = 25,
             S_GEN1 = 26, S_GEN2 = 27, S_GEN3 = 28, S_GEN4 = 29, S_BOSS1 = 30, S_BOSS2 = 31,
             S_EPILOGUE = 32, S_END1 = 33, S_END2 = 34, S_LOVE = 35,
-            S_T_GVCN1 = 36, S_T_BAN1 = 37, S_T_GVCN2 = 38, S_T_HT = 39, S_T_BAN2 = 40, S_T_CS = 41, S_T_FALL = 42;
+            S_T_GVCN1 = 36, S_T_BAN1 = 37, S_T_GVCN2 = 38, S_T_HT = 39, S_T_BAN2 = 40, S_T_CS = 41, S_T_FALL = 42,
+            S_T_VILL = 43, S_HT_IDLE = 44;
 
     public static final String[][] S = {
         // 0 - MỞ ĐẦU: Hoa bị bắt nạt, Tuấn sợ hãi. Người chơi điều khiển Hoa.
@@ -64,7 +64,7 @@ public class Story {
         },
         // 2 - sau trận 2
         {
-            "|Hoa giằng được thêm một món đồ. [Nhận: 15 vàng, Gậy gỗ]",
+            "|Hoa giằng được thêm một món đồ. [Nhận: 15 vàng, Thước kẻ]",
             "@gold:15",
             "@item:1",
             "@heal:25",
@@ -76,9 +76,9 @@ public class Story {
         },
         // 3 - sau trận 3 (ép thua): Hoa gục, xe tải, sang thế giới khác
         {
-            "|Hoa gục xuống, nhưng trong lúc giằng co đã giật được chiếc túi của chúng. [Nhận: 20 vàng, Áo vải]",
+            "|Hoa gục xuống, nhưng trong lúc giằng co đã giật được chiếc túi của chúng. [Nhận: 20 vàng, Áo ba lỗ]",
             "@gold:20",
-            "@item:2",
+            "@item:12",
             "|Hoa bị dồn vào thế bị động đến bật khóc. May có người lớn đi ngang qua can thiệp, nhóm bắt nạt mới chịu bỏ đi.",
             "|Hoa quay sang nhìn Tuấn bằng ánh mắt thất vọng.",
             "|Tuấn lủi thủi đi về. Ánh mắt ấy ám ảnh, dằn vặt cậu đến mức quên cả nhìn đường.",
@@ -109,7 +109,7 @@ public class Story {
             "|Các thầy cô lập tức xông lên chống trả, dựng lá chắn bảo vệ học trò. Tuấn lạc lõng nép phía sau. Mọi người chia thành từng cặp giữ mặt trận.",
             "Hoa|Bạn học, ra sân sau với tớ! [Bạn điều khiển Hoa và Bạn học]",
             "@team:1:4",
-            "@wave:3:2:" + S_SCH2 + ":1"
+            "@wave:0:2:" + S_SCH2 + ":1"
         },
         // 5 - cặp 2: GVCN + Hiệu trưởng
         {
@@ -120,7 +120,7 @@ public class Story {
             "GVCN|Hiệu trưởng, cánh bên này giao cho chúng ta! [Bạn điều khiển GVCN và Hiệu trưởng]",
             "|Vài học sinh đã bị bắt đi để tế cho Yêu Vương thêm mạnh; bọn quái cũng muốn dò ra người trong lời tiên tri để diệt từ sớm.",
             "@team:2:3",
-            "@wave:4:3:" + S_SCH3 + ":1"
+            "@wave:0:3:" + S_SCH3 + ":1"
         },
         // 6 - cặp 3: Cảnh sát + Hoa (bầy quái, ép thua)
         {
@@ -133,7 +133,7 @@ public class Story {
             "@team:5:1",
             "@battle:13:" + S_SCH4 + ":1"
         },
-        // 7 - TUẤN BỘC PHÁT, bị ép luyện tập
+        // 7 - TUẤN BỘC PHÁT, được GVCN nhận huấn luyện, chuyển về làng quê
         {
             "|Hoa và Cảnh sát gục xuống, kiệt sức. Cả sân trường tan hoang.",
             "@heal:100",
@@ -150,37 +150,33 @@ public class Story {
             "GVCN|Dù vậy, chúng tôi vẫn tin chắc đó là em. Hãy để chúng tôi huấn luyện em.",
             "Hiệu trưởng|Bọn quỷ đã thấy sức mạnh của em. Lần sau chúng sẽ đánh mạnh hơn, đông hơn để tiêu diệt em.",
             "|Tuấn miễn cưỡng đồng ý. Cậu chỉ muốn về thế giới cũ, nhiều lần muốn bỏ cuộc, nhưng Hoa luôn ở bên động viên, giúp đỡ.",
-            "|Hai người dần có cảm tình với nhau.",
-            "@join",
-            "@helper:0",
-            "@helper:2",
+            "GVCN|Chúng ta sẽ đưa em về làng quê yên tĩnh phía sau trường để rèn luyện. Trưởng thôn ở đó sẽ giao việc cho em.",
             "@autoequip:0",
             "@st:2",
-            "@map:2:2:9",
+            "@map:6:28:12",
             "@bg:0",
-            "|[Hoa vào đội. Trợ giúp mới: GVCN, Bạn học. Tuấn mang đồ nhặt được trong túi.] Từ giờ bạn điều khiển Tuấn là chính. Cấp của Hoa, GVCN, Hiệu trưởng giữ nguyên.",
-            "|Hãy luyện tập ở Bãi luyện tập: thắng 8 trận để mạnh lên. Bấm Menu để mở Túi đồ."
+            "|Làng quê: nơi Tuấn rèn luyện. Có nhà để nghỉ, cửa hàng, Thợ rèn và Trưởng thôn; 15 cổng dẫn tới các vùng khác. [Bấm Menu để mở Túi đồ, Nhiệm vụ, Map]",
+            "Trưởng thôn|Cháu là Tuấn phải không? Ta đã nghe về cháu. Hãy nói chuyện với ta để nhận việc đầu tiên."
         },
-        // 8 - LUYỆN TẬP: thắng 4 trận
-        {
-            "Hiệu trưởng|Tuấn, em đang tiến bộ đấy. Cần thì thầy sẽ hỗ trợ em.",
-            "Hoa|Cố lên Tuấn! Tụi mình cùng nhau mạnh lên nhé.",
-            "@helper:1",
-            "|[Trợ giúp mới: Hiệu trưởng - kết giới giảm sát thương]"
-        },
+        // 8 - (không dùng, giữ chỗ)
+        { "|..." },
         // 9 - TỔNG TẤN CÔNG: cặp Hiệu trưởng + GVCN (trận 1)
         {
-            "|Đến ngày bọn quái tổng tấn công, tất cả mọi người cùng chống trả. Mỗi cặp giữ một mũi trận.",
+            "@qdone:15",
+            "Tuấn|Thưa thầy, em đã rèn luyện đến Lv35 rồi ạ.",
+            "Hiệu trưởng|Tốt lắm, Tuấn. Thầy rất mừng khi thấy em tiến bộ như vậy...",
+            "|Bỗng tiếng chuông báo động vang lên khắp sân trường. Bọn quái tổng tấn công!",
+            "|Tất cả mọi người cùng chống trả. Mỗi cặp giữ một mũi trận.",
             "GVCN|Hiệu trưởng, chúng ta giữ cánh trái! [Bạn điều khiển GVCN và Hiệu trưởng]",
             "@team:3:2",
-            "@wave:6:2:" + S_AS2 + ":2"
+            "@wave:0:2:" + S_AS2 + ":2"
         },
         // 10 - Hiệu trưởng + GVCN (trận 2)
         {
             "@heal:25",
             "|Đợt quái thứ hai ập đến cánh trái.",
             "@team:3:2",
-            "@wave:6:3:" + S_AS3 + ":2"
+            "@wave:0:3:" + S_AS3 + ":2"
         },
         // 11 - Tuấn + Hoa (trận 1)
         {
@@ -188,28 +184,28 @@ public class Story {
             "|Cánh giữa, Tuấn và Hoa cùng chống trả.",
             "Hoa|Tuấn, cậu ở bên tớ nhé! [Bạn điều khiển Tuấn và Hoa]",
             "@team:0:1",
-            "@wave:5:2:" + S_AS4 + ":2"
+            "@wave:0:2:" + S_AS4 + ":2"
         },
         // 12 - Tuấn + Hoa (trận 2)
         {
             "@heal:25",
             "|Quái vật vẫn tiếp tục kéo đến.",
             "@team:0:1",
-            "@wave:5:3:" + S_AS5 + ":2"
+            "@wave:0:3:" + S_AS5 + ":2"
         },
         // 13 - Bạn học + Cảnh sát (trận 1)
         {
             "@heal:25",
             "|Ở cánh phải, Bạn học và Cảnh sát đang chống đỡ. [Bạn điều khiển Bạn học và Cảnh sát]",
             "@team:4:5",
-            "@wave:6:2:" + S_AS6 + ":2"
+            "@wave:0:2:" + S_AS6 + ":2"
         },
         // 14 - Bạn học + Cảnh sát (trận 2)
         {
             "@heal:25",
             "|Cánh phải bị dồn ép, nhưng họ vẫn giữ được.",
             "@team:4:5",
-            "@wave:6:3:" + S_AS7 + ":2"
+            "@wave:0:3:" + S_AS7 + ":2"
         },
         // 15 - YÊU VƯƠNG xuất hiện, bốn người cùng đánh nhưng thua
         {
@@ -255,13 +251,12 @@ public class Story {
             "|Ngày hôm sau, tại đám tang của Hoa, GVCN, các bạn học và mọi người đến viếng thăm.",
             "|Tuấn đứng sau cùng, lặng lẽ khóc, răng nghiến chặt, tay nắm chặt, rồi quay đi.",
             "Tuấn|Mình sẽ đánh bại Yêu Vương. Vì Hoa... vì tất cả những người đã ngã xuống.",
-            "|Từ hôm đó, Tuấn miệt mài luyện tập, bất kể ngày đêm, mưa nắng sương gió. Cảnh sát thành phố cũng cử người hỗ trợ lực lượng.",
-            "@helper:3",
-            "@st:4",
-            "@map:4:2:12",
+            "|Từ hôm đó, Tuấn miệt mài luyện tập, bất kể ngày đêm, mưa nắng sương gió.",
+                        "@st:4",
+            "@map:6:28:12",
             "@bg:0",
-            "|[Hoa đã rời đội.] [Trợ giúp mới: Cảnh sát - còi hú làm quái choáng]",
-            "|Hãy luyện tập ở Rừng Quỷ đến Lv9, rồi tiến về phía đông tới Cổng Hang."
+            "|Tuấn trở về làng quê. Hoa đã không còn... Cậu siết chặt nắm tay.",
+            "|Hãy gặp Trưởng thôn, tiếp tục rèn luyện đến Lv45 rồi vào Cổng Hang (cổng cuối cùng trong làng)."
         },
         // 18 - VÀO HANG, ải 1: cặp GVCN + Hiệu trưởng
         {
@@ -269,14 +264,14 @@ public class Story {
             "|Nghĩ rằng Tuấn sẽ không đến, họ bắt đầu cuộc tổng tấn công vào hang động sào huyệt Yêu Vương. Mỗi ải chia hai cặp.",
             "GVCN|Ải thứ nhất! Hiệu trưởng, mình đi mũi bên trái! [Bạn điều khiển GVCN và Hiệu trưởng]",
             "@team:3:2",
-            "@wave:6:2:" + S_G1B + ":2"
+            "@wave:0:2:" + S_G1B + ":2"
         },
         // 19 - ải 1: cặp Bạn học + Cảnh sát
         {
             "@heal:25",
             "Bạn học|Anh cảnh sát, mình đánh mũi bên phải! [Bạn điều khiển Bạn học và Cảnh sát]",
             "@team:4:5",
-            "@wave:6:3:" + S_G2A + ":2"
+            "@wave:0:3:" + S_G2A + ":2"
         },
         // 20 - ải 2: GVCN + Hiệu trưởng
         {
@@ -285,13 +280,13 @@ public class Story {
             "@heal:25",
             "Hiệu trưởng|Đừng chủ quan! Tiến lên, ải thứ hai!",
             "@team:3:2",
-            "@wave:7:2:" + S_G2B + ":2"
+            "@wave:0:2:" + S_G2B + ":2"
         },
         // 21 - ải 2: Bạn học + Cảnh sát
         {
             "@heal:25",
             "@team:4:5",
-            "@wave:7:3:" + S_G3A + ":2"
+            "@wave:0:3:" + S_G3A + ":2"
         },
         // 22 - ải 3: GVCN + Hiệu trưởng
         {
@@ -300,13 +295,13 @@ public class Story {
             "@heal:25",
             "Bạn học|Sắp đến ải thứ ba rồi, cố lên mọi người!",
             "@team:3:2",
-            "@wave:8:2:" + S_G3B + ":2"
+            "@wave:0:2:" + S_G3B + ":2"
         },
         // 23 - ải 3: Bạn học + Cảnh sát
         {
             "@heal:25",
             "@team:4:5",
-            "@wave:8:3:" + S_G4 + ":2"
+            "@wave:0:3:" + S_G4 + ":2"
         },
         // 24 - ải 4: Tướng Thiết Giáp, cả bốn người cùng đánh nhưng thua
         {
@@ -330,7 +325,7 @@ public class Story {
             "@st:5",
             "@map:5:2:6",
             "@bg:0",
-            "|Hang Yêu Vương. Mọi người đang bị thương nên không thể trợ giúp. Tuấn phải tự mình tiến sâu, đến Ải thứ tư."
+            "|Hang Yêu Vương. Mọi người đang bị thương nặng. Tuấn phải tự mình tiến sâu, đến Ải thứ tư."
         },
         // 26 - TƯỚNG 1 (Tuấn một mình)
         {
@@ -437,7 +432,7 @@ public class Story {
             "|Một luồng khí tức vô cùng lớn chảy từ mọi người, tập trung vào Tuấn.",
             "@flash",
             "@flash",
-            "|Tuấn đứng dậy, người tỏa khói, hai nắm đấm bừng cháy! [Sức Mạnh Tình Yêu: ATK x1,5, DEF x1,25, hồi 4% HP mỗi lượt, kỹ năng mới]",
+            "|Tuấn đứng dậy, người tỏa khói, hai nắm đấm bừng cháy! [Sức Mạnh Tình Yêu: ATK x1,4, DEF x1,25, hồi 4% HP mỗi lượt, tốn ít MP hơn]",
             "@love:1"
         },
         // 36.. - HỘI THOẠI NPC
@@ -445,13 +440,17 @@ public class Story {
         { "Bạn học|Tuấn ơi, tan học đi căng tin không? Nghe nói có đồ ăn mới đấy!" },
         { "GVCN|Cố gắng lên Tuấn. Để thầy giúp em hồi sức.", "@heal:100", "|Cả đội được hồi đầy HP và MP." },
         { "Hiệu trưởng|Mọi người đều tin em, Tuấn. Hãy cảm nhận sức mạnh bên trong mình." },
-        { "Bạn học|Tụi mình sẽ hỗ trợ cậu trên chiến trường. Cứ yên tâm đánh quái nhé!" },
-        { "Cảnh sát|Chúng tôi đang giữ trật tự quanh đây. Khi giao chiến, cứ gọi: tôi sẽ hú còi làm quái choáng!" },
-        { "Đồng đội|Tuấn... cố lên... Hãy thắng hắn..." }
+        { "Bạn học|Cậu cứ rèn luyện đi, tụi mình tin cậu. Muốn đánh cùng thì nhận nhiệm vụ ở làng nhé!" },
+        { "Cảnh sát|Chúng tôi đang giữ trật tự quanh đây. Cứ yên tâm rèn luyện." },
+        { "Đồng đội|Tuấn... cố lên... Hãy thắng hắn..." },
+        { "Dân làng|Làng ta yên bình nhờ có cậu và Trưởng thôn. Cậu cứ nghỉ ngơi ở nhà khi mệt nhé." },
+        { "Hiệu trưởng|Em cứ rèn luyện ở làng đi. Khi đạt Lv35 thì quay lại báo cáo với thầy nhé." }
     };
 
-    /** NPC: {bản đồ, x, y, loại, stMin, stMax, kịch bản (-1 = không nói chuyện)}
-     *  loại: 0 Hoa, 1 GVCN, 2 Hiệu trưởng, 3 Bạn học, 4 Cảnh sát, 5 người bị thương, 6 côn đồ */
+    /** NPC: {bản đồ, x, y, loại, stMin, stMax, kịch bản}
+     *  kịch bản: >= 0 là số kịch bản, -1 không nói chuyện, -100-g mở menu nhiệm vụ của người giao g (xem Quests.G_*),
+     *  -200 Hiệu trưởng ở trường (báo cáo / mở truyện tổng tấn công)
+     *  loại: 0 Hoa, 1 GVCN, 2 Hiệu trưởng, 3 Bạn học, 4 Cảnh sát, 5 người bị thương, 6 côn đồ, 7 Trưởng thôn, 8 Thợ rèn, 9 Y tá, 10 Dân làng */
     public static final int[][] NPC = {
         {0, 12, 6, 0, 0, 0, -1},
         {0, 11, 5, 6, 0, 0, -1}, {0, 13, 5, 6, 0, 0, -1}, {0, 12, 7, 6, 0, 0, -1},
@@ -459,20 +458,28 @@ public class Story {
         {1, 6, 7, 1, 1, 1, S_T_GVCN1},
         {1, 15, 10, 3, 1, 1, S_T_BAN1},
         {1, 6, 7, 1, 2, 4, S_T_GVCN2},
-        {1, 13, 5, 2, 2, 4, S_T_HT},
+        {1, 13, 5, 2, 2, 10, -200},
         {1, 15, 10, 3, 2, 4, S_T_BAN2},
-        {4, 3, 15, 4, 4, 4, S_T_CS},
+        // làng quê: người giao nhiệm vụ
+        {6, 24, 8, 7, 2, 4, -107},
+        {6, 18, 8, 8, 2, 4, -108},
+        {6, 8, 14, 0, 2, 2, -100},
+        {6, 12, 14, 1, 2, 4, -101},
+        {6, 16, 14, 2, 2, 4, -102},
+        {6, 20, 14, 3, 2, 4, -103},
+        {6, 24, 14, 4, 2, 4, -104},
+        {6, 28, 18, 9, 2, 4, -105},
+        {6, 32, 14, 10, 2, 4, -106},
+        {6, 36, 18, 10, 2, 4, S_T_VILL},
         {5, 34, 3, 5, 5, 10, S_T_FALL}, {5, 34, 6, 5, 5, 10, S_T_FALL}, {5, 34, 9, 5, 5, 10, S_T_FALL},
         {0, 20, 6, 0, 11, 11, -1},
         {0, 19, 5, 6, 11, 11, -1}, {0, 21, 5, 6, 11, 11, -1}, {0, 20, 7, 6, 11, 11, -1}
     };
 
     /** Sự kiện khi bước vào vùng: {bản đồ, x1, y1, x2, y2, stMin, stMax, kịch bản}
-     *  kịch bản đặc biệt: -1 chuỗi tướng/Yêu Vương theo st, -2 kiểm tra cấp Cổng Hang, -3 vào lại Hang */
+     *  kịch bản đặc biệt: -1 chuỗi tướng/Yêu Vương theo st */
     public static final int[][] EV = {
         {3, 14, 4, 15, 7, 3, 3, S_DIKE},
-        {4, 30, 11, 31, 13, 4, 4, -2},
-        {4, 30, 11, 31, 13, 5, 10, -3},
         {5, 38, 1, 39, 10, 5, 10, -1},
         {0, 13, 1, 14, 10, 11, 11, S_END1}
     };

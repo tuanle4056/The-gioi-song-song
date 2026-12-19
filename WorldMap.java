@@ -2,22 +2,65 @@ import java.util.Random;
 import java.util.Vector;
 
 /**
- * 6 bản đồ: 0 Đường phố, 1 Sân trường, 2 Bãi luyện tập, 3 Đê sông, 4 Rừng Quỷ, 5 Hang Yêu Vương.
- * Địa hình sinh ngẫu nhiên cố định (seed theo id), điểm NPC/sự kiện lấy từ Story được dọn trống.
+ * 17 bản đồ, địa hình sinh ngẫu nhiên cố định (seed theo id).
+ * 0 Đường phố | 1 Sân trường | 2 Bãi luyện tập | 3 Đê sông | 4 Rừng rậm | 5 Hang Yêu Vương | 6 LÀNG QUÊ (bản đồ chính)
+ * 7 Đồn cảnh sát | 8 Trạm y tế | 9 Siêu thị | 10 Nghĩa địa | 11 Đầm lầy | 12 Khu chợ | 13 Nhà máy | 14 Hầm mỏ | 15 Bờ biển | 16 Núi tuyết
+ * Làng quê có 15 cổng dẫn tới các bản đồ; mọi bản đồ khác có 1 cổng trở về làng ở rìa trái.
  */
 public class WorldMap {
-    public static final int FLOOR = 0, WALL = 1, TREE = 2, GRASS = 3, PORTAL = 4, INN = 5, SHOP = 6, WATER = 7;
+    public static final int FLOOR = 0, WALL = 1, TREE = 2, GRASS = 3, PORTAL = 4, INN = 5, SHOP = 6, WATER = 7, TOWER = 8, ARENA = 9;
+    public static final int N = 17;
+    public static final int VILLAGE = 6;
+
+    public static final String[] NAME = {"Đường phố", "Sân trường", "Bãi luyện tập", "Con đê", "Rừng rậm", "Hang Yêu Vương",
+        "Làng quê", "Đồn cảnh sát", "Trạm y tế", "Siêu thị", "Nghĩa địa", "Đầm lầy", "Khu chợ", "Nhà máy bỏ hoang",
+        "Hầm mỏ", "Bờ biển", "Núi tuyết"};
+    private static final int[] W = {24, 20, 28, 30, 32, 44, 56, 22, 22, 26, 28, 30, 28, 30, 32, 34, 32};
+    private static final int[] H = {12, 15, 18, 9, 24, 12, 30, 16, 16, 16, 20, 20, 18, 18, 20, 16, 22};
+    private static final int[] BASE = {0, 0, 3, 0, 3, 3, 0, 0, 0, 0, 3, 3, 0, 0, 3, 0, 3};
+    private static final int[] BLOCK = {2, 2, 2, 7, 2, 1, 2, 1, 1, 1, 2, 7, 1, 1, 1, 7, 2};
+    private static final int[] DENS = {4, 4, 8, 0, 13, 9, 2, 10, 8, 12, 10, 12, 10, 14, 14, 6, 11};
+    private static final int[][] COL = {
+        {0x8A8A92, 0x3F8F3F, 0x2E6B2E}, {0xC8B070, 0x3F8F3F, 0x2E6B2E}, {0x8A7A4A, 0x4F9F3F, 0x2F7F2F},
+        {0x9A8A5A, 0x3F8F3F, 0x2A5AA0}, {0x5A4A3A, 0x2F6A3A, 0x123A1C}, {0x442244, 0x3A2A3C, 0x1A1020},
+        {0xB8A468, 0x4F9F3F, 0x2F7F2F}, {0x6A6A7A, 0x555566, 0x333344}, {0xD8E4E8, 0xB8C8CC, 0x8899AA},
+        {0xC8C0B0, 0xA8A090, 0x886644}, {0x4A4A55, 0x3A5A3A, 0x20202A}, {0x5A6A3A, 0x4A6A30, 0x2A5A50},
+        {0xC8A878, 0xA8884A, 0x8A5A2A}, {0x66666A, 0x55555A, 0x333336}, {0x6A5A4A, 0x5A4A3A, 0x2A2218},
+        {0xE0D090, 0xC8B878, 0x2A8AC0}, {0xE8F0F8, 0xD0E0F0, 0x8AA0B8}
+    };
+
+    // 15 cổng trong làng: bản đồ đích và vị trí (hàng trên y=0, hàng dưới y=29)
+    public static final int[] GATE_MAP = {1, 7, 8, 9, 3, 4, 2, 10, 11, 12, 13, 14, 15, 16, 5};
+    public static final int[] GATE_X = {4, 11, 18, 25, 32, 39, 46, 52, 5, 12, 19, 26, 33, 40, 47};
+    public static final int[] GATE_Y = {0, 0, 0, 0, 0, 0, 0, 0, 29, 29, 29, 29, 29, 29, 29};
 
     public int id, w, h, base;
     public byte[][] t; // t[y][x]
     public String name;
     public int cFloor, cGrass, cBlock;
+    public int spawnX = 1, spawnY = 1;
     public Vector portals = new Vector(); // int[]{x, y, toMap, toX, toY}
+
+    public static int gateOf(int mapId) {
+        for (int i = 0; i < GATE_MAP.length; i++) if (GATE_MAP[i] == mapId) return i;
+        return -1;
+    }
+
+    /** Hàng của cổng trở về làng (ở rìa trái) của bản đồ m. */
+    public static int returnRow(int m) {
+        return m == 3 ? 5 : H[m] / 2;
+    }
 
     public boolean blocked(int x, int y) {
         if (x < 0 || y < 0 || x >= w || y >= h) return true;
         int v = t[y][x];
         return v == WALL || v == TREE || v == WATER;
+    }
+
+    public boolean walkable(int x, int y) {
+        if (blocked(x, y)) return false;
+        int v = t[y][x];
+        return v == FLOOR || v == GRASS;
     }
 
     public int[] portalAt(int x, int y) {
@@ -52,33 +95,14 @@ public class WorldMap {
     public static WorldMap create(int id) {
         WorldMap m = new WorldMap();
         m.id = id;
-        int block = TREE, density = 0;
-        switch (id) {
-            case 0:
-                m.name = "Đường phố"; m.w = 24; m.h = 12; m.base = FLOOR; block = TREE; density = 4;
-                m.cFloor = 0x8A8A92; m.cGrass = 0x3F8F3F; m.cBlock = 0x2E6B2E;
-                break;
-            case 1:
-                m.name = "Sân trường"; m.w = 20; m.h = 15; m.base = FLOOR; block = TREE; density = 4;
-                m.cFloor = 0xC8B070; m.cGrass = 0x3F8F3F; m.cBlock = 0x2E6B2E;
-                break;
-            case 2:
-                m.name = "Bãi luyện tập"; m.w = 28; m.h = 18; m.base = GRASS; block = TREE; density = 8;
-                m.cFloor = 0x8A7A4A; m.cGrass = 0x4F9F3F; m.cBlock = 0x2F7F2F;
-                break;
-            case 3:
-                m.name = "Đê sông"; m.w = 30; m.h = 9; m.base = FLOOR; block = WATER; density = 0;
-                m.cFloor = 0x9A8A5A; m.cGrass = 0x3F8F3F; m.cBlock = 0x2A5AA0;
-                break;
-            case 4:
-                m.name = "Rừng Quỷ"; m.w = 32; m.h = 24; m.base = GRASS; block = TREE; density = 13;
-                m.cFloor = 0x5A4A3A; m.cGrass = 0x2F6A3A; m.cBlock = 0x123A1C;
-                break;
-            default:
-                m.name = "Hang Yêu Vương"; m.w = 44; m.h = 12; m.base = GRASS; block = WALL; density = 9;
-                m.cFloor = 0x442244; m.cGrass = 0x3A2A3C; m.cBlock = 0x1A1020;
-                break;
-        }
+        m.name = NAME[id];
+        m.w = W[id];
+        m.h = H[id];
+        m.base = BASE[id];
+        m.cFloor = COL[id][0];
+        m.cGrass = COL[id][1];
+        m.cBlock = COL[id][2];
+        int block = BLOCK[id], density = DENS[id];
 
         Random r = new Random(777 + id * 31);
         m.t = new byte[m.h][m.w];
@@ -93,13 +117,19 @@ public class WorldMap {
             for (int y = 0; y <= 3; y++) for (int x = 0; x < m.w; x++) m.t[y][x] = (byte) WATER;
         }
 
-        // cổng dịch chuyển giữa các khu
-        switch (id) {
-            case 1: m.addPortal(19, 7, 2, 1, 9); break;
-            case 2: m.addPortal(0, 9, 1, 18, 7); m.addPortal(27, 9, 3, 1, 5); break;
-            case 3: m.addPortal(0, 5, 2, 26, 9); m.addPortal(29, 5, 4, 1, 12); break;
-            case 4: m.addPortal(0, 12, 3, 28, 5); break;
-            case 5: m.addPortal(0, 6, 4, 29, 12); break;
+        // cổng
+        if (id == VILLAGE) {
+            for (int i = 0; i < GATE_MAP.length; i++) {
+                int dm = GATE_MAP[i];
+                m.addPortal(GATE_X[i], GATE_Y[i], dm, 1, returnRow(dm));
+            }
+        } else if (id != 0) {
+            int gi = gateOf(id);
+            int iy = GATE_Y[gi] == 0 ? 1 : H[VILLAGE] - 2;
+            int row = returnRow(id);
+            m.spawnX = 1;
+            m.spawnY = row;
+            m.addPortal(0, row, VILLAGE, GATE_X[gi], iy);
         }
 
         // dọn chỗ cho NPC và vùng sự kiện của cốt truyện
@@ -129,14 +159,21 @@ public class WorldMap {
             case 4:
                 m.setSpecial(3, 9, INN);
                 m.setSpecial(6, 9, SHOP);
-                m.clear(30, 12, 1);
-                m.t[12][31] = (byte) PORTAL; // Cổng Hang (kiểm tra cấp trong Story)
                 break;
             case 5:
                 m.setSpecial(4, 3, INN);
                 m.setSpecial(8, 3, SHOP);
                 m.setSpecial(30, 6, INN);
                 m.setSpecial(28, 3, SHOP);
+                break;
+            case 6:
+                m.clear(28, 14, 4);
+                m.setSpecial(6, 8, INN);     // nhà: nghỉ ngơi hồi HP/MP
+                m.setSpecial(12, 8, SHOP);   // cửa hàng
+                m.setSpecial(46, 10, TOWER); // Tháp thử thách
+                m.setSpecial(52, 10, ARENA); // Đấu trường
+                m.spawnX = 28;
+                m.spawnY = 12;
                 break;
         }
         return m;
