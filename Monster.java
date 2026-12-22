@@ -30,6 +30,15 @@ public class Monster {
     private static final int[] MAPTINT = {0, 0, 0, 0x2288AA, 0x226633, 0x663366, 0, 0x4466AA, 0xCCCCCC, 0xEE8844, 0x777799,
         0x558833, 0xCC9944, 0x888888, 0x996644, 0x44AACC, 0xAADDFF};
 
+    /** Tên và màu quái thường của bản đồ (dùng để vẽ quái chạy trên bản đồ). */
+    public static String nameOf(int mapId, int idx) {
+        return NAMES[mapId][idx];
+    }
+
+    public static int colorOf(int mapId, int idx) {
+        return MAPTINT[mapId] != 0 && idx == 1 ? MAPTINT[mapId] : COLORS[idx];
+    }
+
     private void sk(int type, String n, int cd) {
         skill = type;
         skillName = n;

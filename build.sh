@@ -53,6 +53,14 @@ public class Font {
     public int getHeight() { return 0; }
 }
 STUB
+cat > $S/Image.java <<'STUB'
+package javax.microedition.lcdui;
+public class Image {
+    public static Image createRGBImage(int[] rgb, int w, int h, boolean alpha) { return null; }
+    public int getWidth() { return 0; }
+    public int getHeight() { return 0; }
+}
+STUB
 cat > $S/Graphics.java <<'STUB'
 package javax.microedition.lcdui;
 public class Graphics {
@@ -64,6 +72,7 @@ public class Graphics {
     public void drawLine(int a, int b, int c, int d) {}
     public void fillArc(int a, int b, int c, int d, int e, int f) {}
     public void fillTriangle(int a, int b, int c, int d, int e, int f) {}
+    public void drawImage(Image im, int x, int y, int anchor) {}
     public void drawString(String s, int x, int y, int anchor) {}
 }
 STUB

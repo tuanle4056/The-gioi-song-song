@@ -4,6 +4,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import javax.microedition.lcdui.Font;
 import javax.microedition.lcdui.Graphics;
+import javax.microedition.lcdui.Image;
 import javax.microedition.lcdui.game.GameCanvas;
 import javax.microedition.rms.RecordStore;
 
@@ -32,6 +33,7 @@ public class Game extends GameCanvas implements Runnable {
     // NPC trên bản đồ (loại 0..10)
     private static final int[] BODY = {0xFF66AA, 0x22AA66, 0x884488, 0xEE9933, 0x2244AA, 0x884444, 0x333333, 0xAA7722, 0x777777, 0xFFFFFF, 0x66AA66};
     private static final int[] HAIR = {0x221100, 0x666666, 0xCCCCCC, 0x663300, 0x111111, 0x442200, 0xAA2222, 0xDDDDDD, 0x222222, 0x442200, 0x553311};
+    private static final int[] NPCP = {1, 2, 3, 4, 5, 0, 6, 7, 8, 9, 10}; // loại NPC -> mã hình
     // nhân vật điều khiển (kind 0..5)
     private static final int[] HBODY = {0x2255CC, 0xFF66AA, 0x22AA66, 0x884488, 0xEE9933, 0x2244AA};
     private static final int[] HHAIR = {0x442200, 0x221100, 0x666666, 0xCCCCCC, 0x663300, 0x111111};
@@ -66,7 +68,7 @@ public class Game extends GameCanvas implements Runnable {
     private int px, py, pdir;
     private WorldMap[] maps = new WorldMap[WorldMap.N];
     private WorldMap map;
-    private int moveCd;
+    private int moveCd, walkT, stepN;
     private String toastMsg = "";
     private int toastTime;
 
@@ -341,6 +343,7 @@ public class Game extends GameCanvas implements Runnable {
 
     private void updateMap(int dt, int pr) {
         if (contactCd > 0) contactCd -= dt;
+        if (walkT > 0) walkT -= dt;
         if ((pr & (K_MENU | K_BACK)) != 0) {
             lFromTitle = false;
             openRoot(L_MAIN, 0);
@@ -414,6 +417,8 @@ public class Game extends GameCanvas implements Runnable {
         if (map.blocked(nx, ny) || npcAt(nx, ny) >= 0) return;
         px = nx;
         py = ny;
+        walkT = 220;
+        stepN++;
         int tile = map.t[ny][nx];
         if (tile == WorldMap.PORTAL) {
             int[] pt = map.portalAt(nx, ny);
@@ -1390,7 +1395,7 @@ public class Game extends GameCanvas implements Runnable {
         int yb = sh - 12;
         int ya = yb - 92;
         if (hero) {
-            int c1 = w * 64 / 100, c2 = w * 86 / 100;
+            int c1 = w * 62 / 100, c2 = w * 87 / 100;
             if (n == 1) { o[0] = w * 75 / 100; o[1] = yb; }
             else if (n == 2) { o[0] = i == 0 ? c1 : c2; o[1] = i == 0 ? yb : yb - 24; }
             else if (n == 3) {
@@ -2167,6 +2172,10 @@ public class Game extends GameCanvas implements Runnable {
             g.setFont(font);
             g.setColor(0xAAAAFF);
             drawCenter(g, "Tuấn & Hoa", h / 12 + big.getHeight() + 2);
+            Image t1 = Sprites.personBig(0, 48, 72, false);
+            Image t2 = Sprites.personBig(1, 48, 72, false);
+            if (t1 != null) g.drawImage(t1, 14, h * 34 / 100, TL);
+            if (t2 != null) g.drawImage(t2, w - 62, h * 34 / 100, TL);
             int y = h * 32 / 100;
             for (int i = 0; i < lN; i++) {
                 g.setColor(!lOn[i] ? 0x666666 : (i == lSel ? 0xFFDD33 : 0xFFFFFF));
@@ -2256,15 +2265,15 @@ public class Game extends GameCanvas implements Runnable {
         for (int i = 0; i < ME; i++) {
             if (!eon[i]) continue;
             int sx = ex[i] * TS - camX, sy = ey[i] * TS - camY;
-            int col = eidx[i] == 0 ? 0x44CC44 : (eidx[i] == 1 ? 0xCC4444 : 0x8844CC);
-            g.setColor(col);
-            g.fillArc(sx + 1, sy + 2, 14, 13, 0, 360);
-            g.setColor(0xFFFFFF);
-            g.fillRect(sx + 4, sy + 6, 3, 3);
-            g.fillRect(sx + 9, sy + 6, 3, 3);
-            g.setColor(0x000000);
-            g.fillRect(sx + 5, sy + 7, 1, 2);
-            g.fillRect(sx + 10, sy + 7, 1, 2);
+            int col = Monster.colorOf(map.id, eidx[i]);
+            Image mi = Sprites.monster(Monster.nameOf(map.id, eidx[i]), col, 18);
+            int hop = ((tick / 300) + i) & 1;
+            if (mi != null) {
+                g.drawImage(mi, sx - 1, sy - 2 - hop, TL);
+            } else {
+                g.setColor(col);
+                g.fillArc(sx + 1, sy + 2, 14, 13, 0, 360);
+            }
             if (en[i] > 1) {
                 g.setColor(0xFFDD33);
                 g.drawString("x" + en[i], sx + TS, sy - 2, TL);
@@ -2285,7 +2294,9 @@ public class Game extends GameCanvas implements Runnable {
                 }
             }
         }
-        drawChar(g, px * TS - camX, py * TS - camY, HBODY[0], HHAIR[0], pdir);
+        Image hero = Sprites.person(0, pdir, walkT > 0 ? 1 + (stepN & 1) : 0);
+        if (hero != null) g.drawImage(hero, px * TS - camX, py * TS - camY - 8, TL);
+        else drawChar(g, px * TS - camX, py * TS - camY, HBODY[0], HHAIR[0], pdir);
 
         g.setColor(0x000000);
         g.fillRect(0, 0, w, fh + 2);
@@ -2319,6 +2330,14 @@ public class Game extends GameCanvas implements Runnable {
             case WorldMap.FLOOR:
                 g.setColor(map.cFloor);
                 g.fillRect(sx, sy, TS, TS);
+                if (((tx * 11 + ty * 7) & 7) == 0) {
+                    g.setColor(shadeColor(map.cFloor, -18));
+                    g.fillRect(sx + 3, sy + 10, 3, 2);
+                    g.fillRect(sx + 10, sy + 4, 2, 2);
+                } else if (((tx * 5 + ty * 13) & 15) == 1) {
+                    g.setColor(shadeColor(map.cFloor, 20));
+                    g.fillRect(sx + 7, sy + 7, 2, 1);
+                }
                 break;
             case WorldMap.GRASS:
                 g.setColor(map.cGrass);
@@ -2334,8 +2353,11 @@ public class Game extends GameCanvas implements Runnable {
             case WorldMap.WALL:
                 g.setColor(map.cBlock);
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(map.cBlock + 0x181818);
-                g.drawRect(sx, sy, TS - 1, TS - 1);
+                g.setColor(shadeColor(map.cBlock, 28));
+                g.drawLine(sx, sy, sx + TS - 1, sy);
+                g.drawLine(sx, sy + 7, sx + TS - 1, sy + 7);
+                g.drawLine(sx + 7, sy, sx + 7, sy + 7);
+                g.drawLine(sx + 2, sy + 8, sx + 2, sy + 15);
                 break;
             case WorldMap.WATER:
                 g.setColor(map.cBlock);
@@ -2349,8 +2371,12 @@ public class Game extends GameCanvas implements Runnable {
                 g.fillRect(sx, sy, TS, TS);
                 g.setColor(0x5A3A1A);
                 g.fillRect(sx + 6, sy + 10, 4, 6);
+                g.setColor(shadeColor(map.cBlock, -20));
+                g.fillArc(sx + 1, sy + 1, 14, 13, 0, 360);
                 g.setColor(map.cBlock);
-                g.fillArc(sx + 1, sy, 14, 13, 0, 360);
+                g.fillArc(sx + 1, sy, 13, 12, 0, 360);
+                g.setColor(shadeColor(map.cBlock, 30));
+                g.fillArc(sx + 3, sy + 1, 7, 5, 0, 360);
                 break;
             case WorldMap.PORTAL:
                 g.setColor(0x000000);
@@ -2399,6 +2425,14 @@ public class Game extends GameCanvas implements Runnable {
         }
     }
 
+    /** Làm sáng (d > 0) hoặc tối (d < 0) một màu, không tràn kênh. */
+    private static int shadeColor(int c, int d) {
+        int r = clamp(((c >> 16) & 255) + d, 0, 255);
+        int gr = clamp(((c >> 8) & 255) + d, 0, 255);
+        int b = clamp((c & 255) + d, 0, 255);
+        return (r << 16) | (gr << 8) | b;
+    }
+
     private void drawChar(Graphics g, int sx, int sy, int body, int hair, int dir) {
         g.setColor(body);
         g.fillRect(sx + 3, sy + 7, 10, 8);
@@ -2423,6 +2457,11 @@ public class Game extends GameCanvas implements Runnable {
             g.fillRect(sx + 1, sy + 9, 11, 5);
             g.setColor(0xFFCC99);
             g.fillRect(sx + 11, sy + 8, 5, 5);
+            return;
+        }
+        Image im = Sprites.person(NPCP[kind], 1, 0);
+        if (im != null) {
+            g.drawImage(im, sx, sy - 8, TL);
             return;
         }
         drawChar(g, sx, sy, BODY[kind], HAIR[kind], dir);
@@ -2488,15 +2527,23 @@ public class Game extends GameCanvas implements Runnable {
         slot(false, i, foes.length, o);
         int s = foeSize(i);
         int cx = o[0], base = o[1], top = base - s;
-        g.setColor(f.color);
-        g.fillArc(cx - s / 2, top, s, s, 0, 360);
-        g.setColor(0xFFFFFF);
-        g.fillRect(cx - s / 4, top + s * 2 / 5, 5, 5);
-        g.fillRect(cx + s / 4 - 5, top + s * 2 / 5, 5, 5);
-        g.setColor(0x000000);
-        g.fillRect(cx - s / 4 + 2, top + s * 2 / 5 + 2, 2, 2);
-        g.fillRect(cx + s / 4 - 3, top + s * 2 / 5 + 2, 2, 2);
-        g.drawLine(cx - s / 5, top + s * 3 / 4, cx + s / 5, top + s * 3 / 4);
+        int human = Sprites.humanFor(f.name);
+        int bob = ((tick / 450) + i) & 1;
+        Image im = human >= 0 ? Sprites.personFight(human, s * 2 / 3, s, false) : Sprites.monster(f.name, f.color, s);
+        if (im != null) {
+            // côn đồ quay mặt sang phải (về phía đội ta)
+            g.drawImage(im, cx - im.getWidth() / 2, top - bob, TL);
+        } else {
+            g.setColor(f.color);
+            g.fillArc(cx - s / 2, top, s, s, 0, 360);
+            g.setColor(0xFFFFFF);
+            g.fillRect(cx - s / 4, top + s * 2 / 5, 5, 5);
+            g.fillRect(cx + s / 4 - 5, top + s * 2 / 5, 5, 5);
+            g.setColor(0x000000);
+            g.fillRect(cx - s / 4 + 2, top + s * 2 / 5 + 2, 2, 2);
+            g.fillRect(cx + s / 4 - 3, top + s * 2 / 5 + 2, 2, 2);
+            g.drawLine(cx - s / 5, top + s * 3 / 4, cx + s / 5, top + s * 3 / 4);
+        }
         // thanh máu + tên + cấp ngay trên đầu (cấp luôn hiện đủ, tên bị cắt bớt nếu quá dài)
         int maxW = foes.length == 1 ? w * 46 / 100 : (foes.length == 2 ? w * 21 / 100 : w * 28 / 100);
         int bw = Math.max(40, Math.min(maxW, s + 14));
@@ -2537,13 +2584,16 @@ public class Game extends GameCanvas implements Runnable {
         int[] o = new int[2];
         slot(true, i, bt.length, o);
         int cx = o[0], base = o[1];
-        drawFighter(g, cx, base, HBODY[hr.kind], HHAIR[hr.kind], hr.alive());
+        int bob = hr.alive() ? (((tick / 450) + i + 1) & 1) : 0;
+        Image im = Sprites.personFight(hr.kind, 24, 36, !hr.alive());
+        if (im != null) g.drawImage(im, cx - 12, base - 36 - bob, TL);
+        else drawFighter(g, cx, base, HBODY[hr.kind], HHAIR[hr.kind], hr.alive());
         int bw = 60;
         int infoTop = base - HERO_H - (fh + 20) - 4;
         // tên + cấp
         g.setColor(hr.alive() ? 0xFFFFFF : 0x888888);
         String lvs = " Lv" + hr.lv;
-        String t = fit(hr.name, Math.max(20, w * 22 / 100 - font.stringWidth(lvs))) + lvs;
+        String t = fit(hr.name, Math.max(20, w * 25 / 100 - font.stringWidth(lvs))) + lvs;
         g.drawString(t, cx - font.stringWidth(t) / 2, infoTop, TL);
         // HP và MP: thanh mảnh, số nhỏ ghi trên thanh
         int y1 = infoTop + fh + 1;
@@ -2570,8 +2620,23 @@ public class Game extends GameCanvas implements Runnable {
         int ground = sh * 55 / 100;
         g.setColor(love ? 0x4A2A5A : 0x1B2A4A);
         g.fillRect(0, 0, w, sh);
-        g.setColor(st >= 5 && st <= 10 ? 0x2A2030 : 0x2F5A2F);
+        boolean cave = st >= 5 && st <= 10;
+        int land = cave ? 0x2A2030 : (map != null ? shadeColor(map.base == WorldMap.FLOOR ? map.cFloor : map.cGrass, -40) : 0x2F5A2F);
+        if (!cave) { // trăng và sao
+            g.setColor(0xEEEECC);
+            g.fillArc(w * 48 / 100, 10, 14, 14, 0, 360);
+            for (int i = 0; i < 9; i++) g.fillRect((i * 71 + 23) % w, (i * 37 + 11) % Math.max(1, ground - 20), 1, 1);
+        }
+        g.setColor(shadeColor(land, cave ? 14 : -12));
+        for (int i = -1; i < 4; i++) {
+            int mx = i * w / 3 + (i & 1) * 20;
+            g.fillTriangle(mx, ground, mx + w / 4, ground - 26 - (i & 1) * 14, mx + w / 2, ground);
+        }
+        g.setColor(land);
         g.fillRect(0, ground, w, sh - ground);
+        g.setColor(shadeColor(land, 16));
+        g.drawLine(0, ground, w, ground);
+        for (int i = 0; i < 14; i++) g.fillRect((i * 53 + 17) % w, ground + 6 + (i * 29) % Math.max(1, sh - ground - 10), 3, 1);
 
         // vẽ từ trên xuống dưới theo chân
         int nf = foes.length, nh = bt.length, tot = nf + nh;
