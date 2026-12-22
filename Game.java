@@ -18,6 +18,8 @@ public class Game extends GameCanvas implements Runnable {
     private int pick, arLv = 5;
     private int[] heroFloor = new int[6];
     private MiniGame mini;
+    private int jobI, jobS, jobP;
+    private boolean jobMini;
     private static final int K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_OK = 16, K_MENU = 32, K_BACK = 64;
     private static final int TS = 16;
     // loại danh sách
@@ -330,6 +332,7 @@ public class Game extends GameCanvas implements Runnable {
         st = 0;
         towerFloor = 0;
         heroFloor = new int[6];
+        jobI = jobS = jobP = 0;
         arenaWins = 0;
         coopPartner = -1;
         coopLeft = 0;
@@ -458,6 +461,7 @@ public class Game extends GameCanvas implements Runnable {
         py = ny;
         walkT = 220;
         stepN++;
+        pickUp();
         int tile = map.t[ny][nx];
         if (tile == WorldMap.PORTAL) {
             int[] pt = map.portalAt(nx, ny);
@@ -505,6 +509,13 @@ public class Game extends GameCanvas implements Runnable {
             healParty(100);
             if (autosave) saveGame();
             toast(autosave ? "Đã nghỉ ngơi và lưu game" : "Đã nghỉ ngơi: hồi đầy HP/MP");
+        } else if (tile == WorldMap.BOARD) {
+            board();
+        } else if (nearWork()) {
+            jobMini = true;
+            mini = new MiniGame(Jobs.J[jobI][3]);
+            held = 0;
+            state = MINI;
         } else if (tile == WorldMap.SHOP) {
             lFromTitle = false;
             openRoot(L_SHOP, 0);
@@ -598,6 +609,10 @@ public class Game extends GameCanvas implements Runnable {
             nextTeam = new int[] {0, coopPartner};
             coopX2 = true;
         }
+        if (!coopX2 && jobOn(2)) {
+            nextTeam = new int[] {0, Jobs.J[jobI][3]};
+            coopX2 = true;
+        }
         startBattle(fs, -1, 0);
     }
 
@@ -606,6 +621,16 @@ public class Game extends GameCanvas implements Runnable {
     }
 
     private void endMini() {
+        if (jobMini) {
+            jobMini = false;
+            boolean ok = mini.best >= Jobs.J[jobI][2];
+            if (ok) jobS = 2;
+            toast(ok ? "Xong! Về Bảng việc nhận thưởng." : "Chưa đạt " + mini.best + "/" + Jobs.J[jobI][2] + ", thử lại.");
+            mini = null;
+            state = MAP;
+            held = 0;
+            return;
+        }
         int exp = mini.best * 15, g = mini.best * 5;
         gold += g;
         roster[pick].addExp(exp);
@@ -614,6 +639,67 @@ public class Game extends GameCanvas implements Runnable {
         held = 0;
         qCheck();
         toast("+" + exp + " EXP, +" + g + " vàng");
+    }
+
+    private boolean jobOn(int type) {
+        return jobS == 1 && Jobs.J[jobI][0] == type;
+    }
+
+    private boolean nearWork() {
+        return jobOn(1) && map.id == Jobs.J[jobI][1]
+                && Math.abs(px - 8) + Math.abs(py - WorldMap.returnRow(map.id) + 1) <= 1;
+    }
+
+    private void pickUp() {
+        if (!jobOn(0) || map.id != Jobs.J[jobI][1]) return;
+        for (int k = 0; k < 5; k++) {
+            if ((jobP & (1 << k)) != 0 || px != 4 + 4 * k || py != WorldMap.returnRow(map.id) + (k % 2 == 0 ? -1 : 1)) continue;
+            jobP |= 1 << k;
+            toast("Nhặt được 1 món");
+            if (jobP == 31) {
+                jobS = 2;
+                toast("Đủ rồi! Về Bảng việc nhận thưởng.");
+            }
+        }
+    }
+
+    private void board() {
+        int[] j = Jobs.J[jobI];
+        if (jobS == 0) {
+            for (int i = 0; i < Quests.N; i++) {
+                if ((i < 14 || i > 16) && (qs[i] == 1 || qs[i] == 2)) {
+                    toast("Hãy xong nhiệm vụ đang làm trước!");
+                    return;
+                }
+            }
+            if (j[0] == 2 && st > 4) {
+                jobI = (jobI + 1) % Jobs.J.length;
+                toast("Việc này không còn, xem việc khác.");
+                return;
+            }
+            jobS = 1;
+            jobP = 0;
+            String s = Jobs.STORY[jobI];
+            String[] talk = new String[4];
+            for (int i = 0; i < 4; i++) {
+                int k = s.indexOf('~');
+                talk[i] = ((i & 1) == 0 ? Quests.GNAME[7] : "Tuấn") + "|" + (k < 0 ? s : s.substring(0, k));
+                s = s.substring(k + 1);
+            }
+            say(talk);
+        } else if (jobS == 1) {
+            int n = j[0] == 2 ? jobP : 0;
+            if (j[0] == 0) for (int k = 0; k < 5; k++) n += (jobP >> k) & 1;
+            toast(Jobs.TITLE[jobI] + " " + n + "/" + j[2]);
+        } else {
+            int g = 60 + jobI * 20, exp = 80 + tuan.lv * 15;
+            gold += g;
+            tuan.addExp(exp);
+            jobS = 0;
+            jobI = (jobI + 1) % Jobs.J.length;
+            qCheck();
+            toast("Thưởng +" + exp + " EXP, +" + g + " vàng");
+        }
     }
 
     private void startTower() {
@@ -1125,6 +1211,10 @@ public class Game extends GameCanvas implements Runnable {
                     return;
                 }
             }
+            if (jobS != 0) {
+                toast("Hãy xong việc làng trước!");
+                return;
+            }
             qAccept(id);
             String s = Quests.STORY[id];
             String[] who = {Quests.GNAME[Quests.Q[id][0]], "Tuấn"};
@@ -1322,6 +1412,9 @@ public class Game extends GameCanvas implements Runnable {
             o.writeInt(py);
             for (int i = 0; i < roster.length; i++) roster[i].write(o);
             for (int i = 0; i < 6; i++) o.writeInt(heroFloor[i]);
+            o.writeInt(jobI);
+            o.writeInt(jobS);
+            o.writeInt(jobP);
             byte[] b = bo.toByteArray();
             RecordStore rs = RecordStore.openRecordStore("rpgsave", true);
             if (rs.getNumRecords() == 0) rs.addRecord(b, 0, b.length);
@@ -1371,8 +1464,12 @@ public class Game extends GameCanvas implements Runnable {
                 roster[i].read(in);
             }
             heroFloor = new int[6];
+            jobI = jobS = jobP = 0;
             try {
                 for (int i = 0; i < 6; i++) heroFloor[i] = in.readInt();
+                jobI = in.readInt();
+                jobS = in.readInt();
+                jobP = in.readInt();
             } catch (Exception old) {
                 // save cũ chưa có tiến trình tháp riêng
             }
@@ -2265,6 +2362,13 @@ public class Game extends GameCanvas implements Runnable {
                 m += "\nHoàn thành nhiệm vụ cùng luyện!";
             }
         }
+        if (jobOn(2) && battleEntity >= 0) {
+            jobP++;
+            if (jobP >= Jobs.J[jobI][2]) {
+                jobS = 2;
+                m += "\nXong việc làng!";
+            }
+        }
         if (bKind == 1) {
             if (pick == 0) towerFloor++;
             else heroFloor[pick]++;
@@ -2511,6 +2615,7 @@ public class Game extends GameCanvas implements Runnable {
                 drawTile(g, map.t[ty][tx], tx * TS - camX, ty * TS - camY, tx, ty);
             }
         }
+        Decor.draw(g, map.id, map.name, WorldMap.returnRow(map.id), camX, camY, font);
         // nhãn cổng và chế độ chơi trong làng
         if (map.id == WorldMap.VILLAGE) {
             for (int i = 0; i < WorldMap.GATE_MAP.length; i++) {
@@ -2521,7 +2626,7 @@ public class Game extends GameCanvas implements Runnable {
                 g.setColor(0x000000);
                 g.drawRect(sx + 3, sy + 3, 9, 9);
                 String nm = WorldMap.NAME[WorldMap.GATE_MAP[i]];
-                int ty = WorldMap.GATE_Y[i] == 0 ? sy + TS + 1 : sy - fh - 1;
+                int ty = WorldMap.GATE_Y[i] < 15 ? sy + TS + 1 : sy - fh - 1;
                 g.setColor(0x000000);
                 g.drawString(nm, sx + TS / 2 + 1, ty + 1, Graphics.TOP | Graphics.HCENTER);
                 g.setColor(0xFFFFFF);
@@ -2531,6 +2636,23 @@ public class Game extends GameCanvas implements Runnable {
             drawLabel(g, "Cửa hàng", 12, 8, camX, camY, fh);
             drawLabel(g, "Tháp thử thách", 46, 10, camX, camY, fh);
             drawLabel(g, "Đấu trường", 52, 10, camX, camY, fh);
+        }
+        if (map.id == WorldMap.VILLAGE) drawLabel(g, "Bảng việc", 34, 8, camX, camY, fh);
+        if (jobS == 1 && map.id == Jobs.J[jobI][1] && Jobs.J[jobI][0] != 2) {
+            int row = WorldMap.returnRow(map.id);
+            if (Jobs.J[jobI][0] == 1) {
+                g.setColor(0xFFDD33);
+                g.drawString("! OK", 8 * TS - camX, (row - 1) * TS - camY, TL);
+            } else {
+                for (int k = 0; k < 5; k++) {
+                    if ((jobP & (1 << k)) != 0) continue;
+                    int sx = (4 + 4 * k) * TS - camX, sy = (row + (k % 2 == 0 ? -1 : 1)) * TS - camY;
+                    g.setColor(0x000000);
+                    g.fillRect(sx + 4, sy + 6, 9, 9);
+                    g.setColor(((tick / 300) & 1) == 0 ? 0xFFEE55 : 0xFFFFFF);
+                    g.fillRect(sx + 5, sy + 7, 7, 7);
+                }
+            }
         }
         // quái chạy trên bản đồ
         for (int i = 0; i < ME; i++) {
@@ -2693,6 +2815,18 @@ public class Game extends GameCanvas implements Runnable {
                 g.setColor(0xFFEE44);
                 g.fillRect(sx + 4, sy + 1, 8, 3);
                 g.fillRect(sx + 6, sy + 8, 4, 6);
+                break;
+            case WorldMap.BOARD:
+                g.setColor(baseColor);
+                g.fillRect(sx, sy, TS, TS);
+                g.setColor(0x664422);
+                g.fillRect(sx + 3, sy + 9, 2, 7);
+                g.fillRect(sx + 11, sy + 9, 2, 7);
+                g.setColor(0xC89050);
+                g.fillRect(sx + 1, sy + 2, 14, 9);
+                g.setColor(0xFFFFFF);
+                g.fillRect(sx + 3, sy + 4, 5, 5);
+                g.fillRect(sx + 9, sy + 4, 4, 3);
                 break;
             case WorldMap.ARENA:
                 g.setColor(baseColor);

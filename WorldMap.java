@@ -8,7 +8,7 @@ import java.util.Vector;
  * Làng quê có 15 cổng dẫn tới các bản đồ; mọi bản đồ khác có 1 cổng trở về làng ở rìa trái.
  */
 public class WorldMap {
-    public static final int FLOOR = 0, WALL = 1, TREE = 2, GRASS = 3, PORTAL = 4, INN = 5, SHOP = 6, WATER = 7, TOWER = 8, ARENA = 9, PLAY = 10;
+    public static final int FLOOR = 0, WALL = 1, TREE = 2, GRASS = 3, PORTAL = 4, INN = 5, SHOP = 6, WATER = 7, TOWER = 8, ARENA = 9, PLAY = 10, BOARD = 11;
     public static final int N = 17;
     public static final int VILLAGE = 6;
 
@@ -32,7 +32,7 @@ public class WorldMap {
     // 15 cổng trong làng: bản đồ đích và vị trí (hàng trên y=0, hàng dưới y=29)
     public static final int[] GATE_MAP = {1, 7, 8, 9, 3, 4, 2, 10, 11, 12, 13, 14, 15, 16, 5};
     public static final int[] GATE_X = {4, 11, 18, 25, 32, 39, 46, 52, 5, 12, 19, 26, 33, 40, 47};
-    public static final int[] GATE_Y = {0, 0, 0, 0, 0, 0, 0, 0, 29, 29, 29, 29, 29, 29, 29};
+    public static final int[] GATE_Y = {3, 3, 3, 3, 3, 3, 3, 3, 26, 26, 26, 26, 26, 26, 26};
 
     public int id, w, h, base;
     public byte[][] t; // t[y][x]
@@ -84,7 +84,8 @@ public class WorldMap {
         portals.addElement(new int[] {x, y, toMap, toX, toY});
         int ix = (x == 0) ? 1 : (x == w - 1 ? w - 2 : x);
         int iy = (y == 0) ? 1 : (y == h - 1 ? h - 2 : y);
-        clear(ix, iy, 1);
+        clear(ix, iy, 2);
+        t[y][x] = (byte) PORTAL;
     }
 
     private void setSpecial(int x, int y, int type) {
@@ -125,7 +126,7 @@ public class WorldMap {
             }
         } else if (id != 0) {
             int gi = gateOf(id);
-            int iy = GATE_Y[gi] == 0 ? 1 : H[VILLAGE] - 2;
+            int iy = GATE_Y[gi] < 15 ? GATE_Y[gi] + 1 : GATE_Y[gi] - 1;
             int row = returnRow(id);
             m.spawnX = 1;
             m.spawnY = row;
@@ -141,6 +142,19 @@ public class WorldMap {
             int[] e = Story.EV[i];
             if (e[0] != id) continue;
             for (int y = e[2]; y <= e[4]; y++) for (int x = e[1]; x <= e[3]; x++) m.clear(x, y, 0);
+        }
+
+        int[] deco = Decor.spots(id);
+        for (int i = 0; id != 3 && i < deco.length; i += 3) {
+            m.clear(deco[i + 1], deco[i + 2], 0);
+            m.clear(deco[i + 1] + 1, deco[i + 2], 0);
+        }
+
+        // chỗ làm việc làng và đồ cần nhặt
+        for (int i = 0; i < Jobs.J.length; i++) {
+            if (Jobs.J[i][1] != id || Jobs.J[i][0] == 2) continue;
+            if (Jobs.J[i][0] == 1) m.clear(8, returnRow(id) - 1, 1);
+            else for (int k = 0; k < 5; k++) m.clear(4 + 4 * k, returnRow(id) + (k % 2 == 0 ? -1 : 1), 1);
         }
 
         // điểm xuất hiện / hồi sinh và các ô đặc biệt
@@ -173,6 +187,7 @@ public class WorldMap {
                 m.setSpecial(46, 10, TOWER); // Tháp thử thách
                 m.setSpecial(52, 10, ARENA); // Đấu trường
                 m.setSpecial(49, 10, PLAY);  // Khu vui chơi
+                m.setSpecial(34, 8, BOARD);  // Bảng việc làng
                 m.spawnX = 28;
                 m.spawnY = 12;
                 break;

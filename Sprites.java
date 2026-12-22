@@ -306,6 +306,19 @@ public class Sprites {
         return d;
     }
 
+    /** Viền tối 1px và viền sáng phía trên để hình nổi, rõ nét. */
+    private static int[] sharp(int[] p, int w, int h) {
+        int[] o = new int[p.length];
+        for (int i = 0; i < p.length; i++) {
+            int x = i % w, y = i / w;
+            boolean up = y > 0 && (p[i - w] >>> 24) != 0;
+            if ((p[i] >>> 24) != 0) o[i] = up ? p[i] : 0xFF000000 | mul(p[i] & 0xFFFFFF, 135);
+            else if (up || (y < h - 1 && (p[i + w] >>> 24) != 0) || (x > 0 && (p[i - 1] >>> 24) != 0)
+                    || (x < w - 1 && (p[i + 1] >>> 24) != 0)) o[i] = 0xFF101018;
+        }
+        return o;
+    }
+
     private static int[] gray(int[] src) {
         int[] d = new int[src.length];
         for (int i = 0; i < src.length; i++) {
@@ -321,7 +334,7 @@ public class Sprites {
     /** Người ở kích thước gốc 16x24. */
     public static Image person(int p, int dir, int frame) {
         try {
-            if (cache[p][dir][frame] == null) cache[p][dir][frame] = Image.createRGBImage(personPx(p, dir, frame), 16, 24, true);
+            if (cache[p][dir][frame] == null) cache[p][dir][frame] = Image.createRGBImage(sharp(personPx(p, dir, frame), 16, 24), 16, 24, true);
             return cache[p][dir][frame];
         } catch (Throwable e) {
             return null;
@@ -335,6 +348,7 @@ public class Sprites {
             Image im = (Image) table.get(key);
             if (im == null) {
                 int[] px = scale(personPx(p, 1, 0), 16, 24, w, h);
+                px = sharp(px, w, h);
                 if (gr) px = gray(px);
                 im = Image.createRGBImage(px, w, h, true);
                 table.put(key, im);
@@ -353,6 +367,7 @@ public class Sprites {
             Image im = (Image) table.get(key);
             if (im == null) {
                 int[] px = scale(personPx(p, face, 0), 16, 24, w, h);
+                px = sharp(px, w, h);
                 if (gr) px = gray(px);
                 im = Image.createRGBImage(px, w, h, true);
                 table.put(key, im);
@@ -417,7 +432,7 @@ public class Sprites {
                         px[y * 24 + x] = (i < 0 || i >= 9) ? 0 : (0xFF000000 | pal[i]);
                     }
                 }
-                im = Image.createRGBImage(scale(px, 24, 24, size, size), size, size, true);
+                im = Image.createRGBImage(sharp(scale(px, 24, 24, size, size), size, size), size, size, true);
                 if (table.size() > 60) table.clear();
                 table.put(key, im);
             }
