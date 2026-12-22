@@ -1,115 +1,130 @@
+/**
+ * Dữ liệu nhiệm vụ. Mỗi hàng Q: {người giao, loại, a, b, cấpMin, stMin, stMax, vàng, exp, đồ, mảnhĐồ, sốMảnh, thuốc}
+ *  loại: 1 diệt quái bất kỳ (b con) | 2 diệt quái ở bản đồ a (b con) | 3 đạt cấp a
+ *        4 cùng luyện: nhân vật a đi cùng b trận (nhân vật phụ nhận gấp đôi EXP)
+ *        5 báo cáo (do truyện) | 6 Tháp thử thách đến tầng a | 7 Đấu trường thắng b trận
+ */
 public class Quests {
-    public static final int T_KILL = 1, T_KILLMAP = 2, T_LEVEL = 3, T_COOP = 4, T_REPORT = 5,
-            T_TOWER = 6, T_ARENA = 7, T_COLLECT = 8, T_BUILD = 9, T_ALLMAP = 10;
+    public static final int T_KILL = 1, T_KILLMAP = 2, T_LEVEL = 3, T_COOP = 4, T_REPORT = 5, T_TOWER = 6, T_ARENA = 7;
     public static final int G_HOA = 0, G_GVCN = 1, G_HT = 2, G_BAN = 3, G_CS = 4, G_NURSE = 5, G_VILL = 6, G_CHIEF = 7, G_SMITH = 8;
     public static final String[] GNAME = {"Hoa", "GVCN", "Hiệu trưởng", "Bạn học", "Cảnh sát", "Y tá", "Dân làng", "Trưởng thôn", "Thợ rèn"};
 
-    // {người giao, loại, a, b, cấpMin, stMin, stMax, vàng(giảm ~1/3), exp, đồ, mảnh, sốMảnh, thuốc}
     public static final int[][] Q = {
-        {7, 2, 2, 7, 1, 2, 4, 20, 80, 0, 0, 0, 1},
-        {7, 2, 3, 8, 4, 2, 4, 33, 150, 0, 0, 0, 1},
-        {7, 2, 4, 10, 7, 2, 4, 53, 260, 4, 0, 0, 2},
-        {7, 2, 1, 10, 9, 2, 4, 67, 380, 0, 0, 0, 2},
-        {7, 2, 7, 10, 11, 2, 4, 80, 520, 14, 0, 0, 2},
-        {7, 2, 8, 10, 13, 2, 4, 93, 700, 0, 0, 0, 2},
-        {7, 2, 9, 10, 15, 2, 4, 107, 900, 17, 0, 0, 3},
-        {7, 2, 10, 12, 18, 2, 4, 133, 1200, 0, 0, 0, 3},
-        {7, 2, 11, 12, 21, 2, 4, 160, 1600, 0, 9, 2, 3},
-        {7, 2, 12, 12, 24, 2, 4, 187, 2000, 0, 0, 0, 3},
-        {7, 2, 13, 12, 27, 2, 4, 213, 2600, 0, 10, 2, 4},
-        {7, 2, 14, 14, 30, 2, 4, 240, 3200, 0, 0, 0, 4},
-        {7, 2, 15, 14, 32, 2, 4, 267, 3800, 0, 11, 2, 4},
-        {7, 2, 16, 14, 34, 2, 4, 300, 4500, 0, 0, 0, 4},
-        // 14: chuỗi phòng thủ toàn quốc + Lv hiện tại + 15
-        {7, 10, 15, 1, 1, 2, 4, 500, 2500, 0, 0, 0, 5},
-        // 15: nhiệm vụ cuối - vào Hang Yêu Vương diệt Yêu Vương
-        {7, 5, 1, 0, 1, 4, 10, 1000, 5000, 0, 0, 0, 8},
-        // 16: Báo cáo hiệu trưởng (đặt cuối)
-        {7, 5, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0},
-        // Thợ rèn
-        {8, 1, 0, 10, 6, 2, 4, 27, 100, 0, 9, 3, 0},
-        {8, 2, 14, 12, 14, 2, 4, 33, 300, 0, 19, 4, 0},
-        {8, 1, 0, 15, 16, 2, 4, 40, 400, 0, 20, 4, 0},
-        {8, 2, 13, 12, 20, 2, 4, 50, 600, 0, 10, 4, 0},
-        {8, 2, 15, 15, 24, 2, 4, 60, 900, 0, 11, 4, 0},
-        {8, 2, 16, 15, 28, 2, 4, 67, 1200, 0, 21, 4, 0},
-        {8, 1, 0, 30, 30, 2, 4, 100, 1500, 0, 21, 5, 0},
-        // Đánh chung (tăng tần suất & số trận)
-        {3, 4, 4, 6, 3, 2, 4, 27, 140, 0, 0, 0, 1},
-        {0, 4, 1, 6, 2, 2, 2, 27, 140, 0, 0, 0, 1},
-        {1, 4, 2, 7, 6, 2, 4, 40, 220, 0, 0, 0, 1},
-        {2, 4, 3, 7, 8, 2, 4, 50, 280, 0, 0, 0, 1},
-        {4, 4, 5, 7, 5, 2, 4, 40, 220, 0, 0, 0, 1},
-        {6, 4, 1, 8, 5, 2, 4, 50, 260, 0, 0, 0, 2},
-        {6, 4, 4, 8, 10, 2, 4, 60, 340, 0, 0, 0, 2},
-        // Nhặt đồ / xây dựng / sửa chữa hạ tầng (mini-game)
-        {5, 8, 1, 4, 5, 2, 4, 20, 120, 0, 0, 0, 3},
-        {6, 9, 0, 1, 3, 2, 4, 50, 180, 0, 0, 0, 2},
-        {7, 9, 1, 1, 6, 2, 4, 65, 240, 0, 0, 0, 2},
-        {8, 9, 2, 1, 10, 2, 4, 80, 320, 0, 0, 0, 2},
-        {6, 2, 9, 8, 12, 2, 4, 67, 300, 13, 0, 0, 0},
-        {3, 2, 1, 6, 8, 2, 4, 40, 200, 3, 0, 0, 0},
-        {4, 2, 7, 8, 12, 2, 4, 73, 350, 6, 0, 0, 0},
-        {6, 6, 5, 0, 15, 2, 4, 100, 400, 0, 0, 0, 2},
-        {4, 7, 0, 3, 20, 2, 4, 133, 600, 0, 9, 3, 0},
-        {5, 3, 15, 0, 5, 2, 2, 33, 0, 0, 0, 0, 5}
+        // ---- Trưởng thôn: nhiệm vụ theo từng bản đồ ----
+        {7, 2, 2, 5, 1, 2, 4, 40, 80, 0, 0, 0, 1},
+        {7, 2, 3, 6, 4, 2, 4, 66, 150, 0, 0, 0, 1},
+        {7, 2, 4, 8, 7, 2, 4, 106, 260, 4, 0, 0, 2},
+        {7, 2, 1, 8, 9, 2, 4, 133, 380, 0, 0, 0, 2},
+        {7, 2, 7, 8, 11, 2, 4, 160, 520, 14, 0, 0, 2},
+        {7, 2, 8, 8, 13, 2, 4, 186, 700, 0, 0, 0, 2},
+        {7, 2, 9, 8, 15, 2, 4, 213, 900, 17, 0, 0, 3},
+        {7, 2, 10, 10, 18, 2, 4, 266, 1200, 0, 0, 0, 3},
+        {7, 2, 11, 10, 21, 2, 4, 320, 1600, 0, 9, 2, 3},
+        {7, 2, 12, 10, 24, 2, 4, 373, 2000, 0, 0, 0, 3},
+        {7, 2, 13, 10, 27, 2, 4, 426, 2600, 0, 10, 2, 4},
+        {7, 2, 14, 12, 30, 2, 4, 480, 3200, 0, 0, 0, 4},
+        {7, 2, 15, 12, 32, 2, 4, 533, 3800, 0, 11, 2, 4},
+        {7, 2, 16, 12, 34, 2, 4, 600, 4500, 0, 0, 0, 4},
+        // ---- Trưởng thôn: nhiệm vụ chính ----
+        {7, 3, 35, 0, 20, 2, 2, 1000, 0, 0, 0, 0, 5},      // 14: đạt Lv35
+        {7, 5, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0},            // 15: báo cáo Hiệu trưởng ở sân trường
+        {7, 3, 45, 0, 1, 4, 4, 2000, 0, 0, 0, 0, 8},        // 16: đạt Lv45, vào Cổng Hang
+        // ---- Thợ rèn: nhiệm vụ lấy mảnh ghép ----
+        {8, 1, 0, 10, 6, 2, 4, 53, 100, 0, 9, 3, 0},
+        {8, 2, 14, 12, 14, 2, 4, 66, 300, 0, 19, 4, 0},
+        {8, 1, 0, 15, 16, 2, 4, 80, 400, 0, 20, 4, 0},
+        {8, 2, 13, 12, 20, 2, 4, 100, 600, 0, 10, 4, 0},
+        {8, 2, 15, 15, 24, 2, 4, 120, 900, 0, 11, 4, 0},
+        {8, 2, 16, 15, 28, 2, 4, 133, 1200, 0, 21, 4, 0},
+        {8, 1, 0, 30, 30, 2, 4, 200, 1500, 0, 21, 5, 0},
+        // ---- Nhiệm vụ phụ ----
+        {3, 4, 4, 6, 3, 2, 4, 53, 100, 0, 0, 0, 1},         // 24: Bạn học đi cùng 6 trận
+        {0, 4, 1, 6, 2, 2, 2, 53, 100, 0, 0, 0, 1},         // 25: Hoa đi cùng 6 trận (trước khi Hoa hy sinh)
+        {1, 4, 2, 8, 6, 2, 4, 80, 160, 0, 0, 0, 1},
+        {2, 4, 3, 8, 8, 2, 4, 100, 200, 0, 0, 0, 1},
+        {4, 4, 5, 8, 5, 2, 4, 80, 160, 0, 0, 0, 1},
+        {5, 2, 8, 6, 5, 2, 4, 40, 120, 0, 0, 0, 3},         // 29: Y tá - trạm y tế
+        {6, 1, 0, 12, 3, 2, 4, 100, 150, 0, 0, 0, 2},
+        {6, 2, 9, 8, 12, 2, 4, 133, 300, 13, 0, 0, 0},
+        {3, 2, 1, 6, 8, 2, 4, 80, 200, 3, 0, 0, 0},
+        {4, 2, 7, 8, 12, 2, 4, 146, 350, 6, 0, 0, 0},
+        {6, 6, 5, 0, 15, 2, 4, 200, 400, 0, 0, 0, 2},       // 34: Tháp thử thách tầng 5
+        {4, 7, 0, 3, 20, 2, 4, 266, 600, 0, 9, 3, 0},       // 35: Đấu trường thắng 3 trận
+        {5, 3, 15, 0, 5, 2, 2, 66, 0, 0, 0, 0, 5}          // 36: Y tá - ôn luyện đến Lv15
     };
     public static final int N = Q.length;
+
+    public static final String[] STORY = {
+        "Đám trẻ ra bãi tập bị quái đuổi chạy tán loạn.~Có em nào bị thương không ạ?~May là chưa. Cháu dẹp bãi tập giúp ta.~Cháu đi ngay ạ.",
+        "Đêm qua con đê bị cào sạt một đoạn.~Vỡ đê thì ngập cả làng mất!~Phải, hãy đuổi lũ quái khỏi đê.~Cháu sẽ canh cả con đê.",
+        "Tiều phu vào rừng rậm mà không dám ra.~Họ kẹt trong đó lâu chưa ạ?~Từ sáng. Cháu mở đường cho họ.~Cháu vào rừng đây.",
+        "Trường học có tiếng gầm trong lớp bỏ trống.~Đó là trường của cháu mà!~Vì thế ta tin cháu nhất.~Cháu không để chúng phá trường.",
+        "Đồn cảnh sát gọi điện cầu cứu rồi mất liên lạc.~Cả cảnh sát cũng không trụ nổi ạ?~Họ quá ít người. Cháu tới tiếp ứng.~Vâng, cháu đi liền.",
+        "Trạm y tế bị vây, người bệnh không sơ tán được.~Không thể chậm trễ rồi.~Cháu giải vây giúp ta.~Cứ giao cho cháu.",
+        "Siêu thị là kho gạo cuối cùng, quái đang phá.~Mất kho là cả làng đói.~Giữ lấy lương thực nhé cháu.~Cháu giữ được ạ.",
+        "Nghĩa địa tổ tiên bị quái đào xới.~Chúng quá đáng thật!~Trả lại sự yên nghỉ cho các cụ.~Cháu xin làm ngay.",
+        "Đầm lầy bốc khói độc, cá chết trắng.~Do quái làm ạ?~Ta nghĩ vậy. Cháu đi xem và diệt chúng.~Cháu sẽ cẩn thận.",
+        "Phiên chợ bỏ không vì bà con sợ quái.~Bà con sống bằng gì đây ạ?~Cháu dọn chợ để họ buôn bán lại.~Vâng ạ.",
+        "Nhà máy bỏ hoang đêm nào cũng sáng đèn đỏ.~Có kẻ tụ tập trong đó sao?~Vào xem, gặp quái thì diệt.~Cháu rõ rồi.",
+        "Thợ mỏ nghe tiếng đục từ hầm đã đóng.~Lạ quá, hầm bỏ lâu rồi mà.~Đừng để thứ đó chui lên.~Cháu xuống ngay.",
+        "Thuyền cá không dám cập bờ biển.~Ngư dân còn ngoài khơi ạ?~Phải. Cháu dọn sạch bờ cho họ.~Cháu sẽ nhanh.",
+        "Núi tuyết lở liên tục, dưới chân núi là xóm nhỏ.~Quái gây lở núi ạ?~Đúng thế. Cháu ngăn chúng lại.~Cháu sẽ lên núi.",
+        "Yêu vương ngày một mạnh, sức cháu chưa đủ.~Cháu phải làm gì ạ?~Rèn đến Lv35 rồi ta bàn tiếp.~Cháu quyết đạt được.",
+        "Hiệu trưởng nhắn muốn gặp cháu.~Thầy có chuyện gấp ạ?~Cháu ra sân trường báo cáo thầy.~Cháu đi đây.",
+        "Cổng Hang yêu vương đã lộ diện.~Đến lúc rồi sao ạ?~Rèn đến Lv45 mới đủ sức qua cổng.~Cháu hiểu.",
+        "Bác muốn rèn đồ mới mà kho hết sắt.~Quái hay nhặt sắt vụn phải không bác?~Đúng, hạ chúng rồi mang về.~Cháu gom ngay.",
+        "Khiên của dân canh làng vỡ cả rồi.~Vậy họ đỡ bằng gì ạ?~Ra hầm mỏ lấy mảnh khiên cho bác.~Vâng bác.",
+        "Trời trở lạnh, lính gác cần áo choàng.~Cháu giúp được gì ạ?~Kiếm vải giáp từ lũ quái.~Để cháu lo.",
+        "Máy móc trong nhà máy còn thép tốt.~Nhưng quái chiếm chỗ đó rồi.~Nên bác mới nhờ cháu.~Cháu nhận ạ.",
+        "Bác cần vỏ sò cứng để khảm chuôi kiếm.~Loại ở bờ biển ạ?~Phải, quái ngoài đó tha đi nhiều.~Cháu đi lấy.",
+        "Tinh thể băng giúp tôi thép không nứt.~Trên núi tuyết mới có đúng không ạ?~Đúng. Đi nhớ mặc ấm.~Vâng ạ.",
+        "Bác định rèn một bộ giáp để đời.~Cần nhiều vật liệu lắm nhỉ bác?~Rất nhiều. Cháu gom giúp bác.~Cháu sẽ gom đủ.",
+        "Tớ cứ run mỗi khi gặp quái.~Ai lúc đầu chẳng thế.~Cho tớ đi cùng cậu tập nhé?~Đi luôn, sát cánh nào!",
+        "Tớ không muốn chỉ đứng nhìn cậu chiến đấu.~Nguy hiểm lắm Hoa.~Nên mình phải đi cùng nhau.~Ừ, tớ sẽ che cho cậu.",
+        "Thầy muốn xem em đã tiến bộ tới đâu.~Thầy đánh cùng em ạ?~Đúng, thầy trò ta đi vài trận.~Em sẵn sàng.",
+        "Có những thế võ sách vở không dạy được.~Thầy chỉ cho em nhé.~Vừa đánh vừa học. Đi với thầy.~Vâng thưa thầy.",
+        "Khu chú tuần thiếu người, quái lại đông.~Đồng đội chú đâu ạ?~Bị thương cả. Cháu đi tuần cùng chú.~Cháu đi với chú.",
+        "Trạm sắp hết thuốc, lối lấy thuốc bị quái chặn.~Người bệnh còn đông không chị?~Đông lắm. Em mở lối giúp chị.~Em đi ngay.",
+        "Quái mò vào làng phá vườn mỗi đêm.~Bác có sao không ạ?~Không, nhưng cháu dọn chúng giúp bác.~Cháu dọn cho sạch.",
+        "Con bác sợ quái ở đầm lầy không dám ngủ.~Để cháu xử lũ đó.~Bác gửi cháu cái áo cũ làm quà.~Cháu cảm ơn bác.",
+        "Tớ làm rơi cặp ở con đê lúc chạy quái.~Cậu chạy nhanh ghê.~Đừng trêu! Dẹp quái giúp tớ.~Được rồi, đi ngay.",
+        "Kẻ gian và quái đang cướp siêu thị.~Đồn không đủ quân ạ?~Không. Chú trông cậy vào cháu.~Cháu nhận nhiệm vụ.",
+        "Tháp thử thách mới là nơi đo bản lĩnh.~Cháu muốn thử ạ.~Leo đến tầng 5 rồi về đây.~Cháu sẽ leo tới.",
+        "Đấu trường sẽ rèn phản xạ cho cháu.~Đấu với ai ạ?~Ai cũng được, thắng đủ 3 trận.~Cháu vào đấu đây.",
+        "Em đánh nhiều mà nền tảng chưa vững.~Em nên làm gì ạ?~Ôn luyện đến Lv15 cho chị yên tâm.~Em nghe chị."
+    };
 
     public static final String[] TITLE = {
         "Bãi luyện tập", "Con đê", "Rừng rậm", "Trường học", "Đồn cảnh sát", "Trạm y tế", "Siêu thị",
         "Nghĩa địa", "Đầm lầy", "Khu chợ", "Nhà máy bỏ hoang", "Hầm mỏ", "Bờ biển", "Núi tuyết",
-        "Phòng thủ toàn quốc", "Chinh phạt Hang Yêu Vương", "Báo cáo hiệu trưởng",
+        "Rèn luyện đến Lv35", "Báo cáo hiệu trưởng", "Rèn luyện đến Lv45",
         "Sắt vụn", "Mảnh khiên", "Mảnh áo choàng", "Phế liệu nhà máy", "Vỏ sò quý", "Tinh thể băng", "Gom vật liệu",
-        "Cùng luyện Bạn học", "Cùng luyện Hoa", "Cùng luyện GVCN", "Cùng luyện H.Trưởng", "Cùng luyện Cảnh sát",
-        "Cặp bài trùng Hoa", "Cặp bài trùng Bạn học",
-        "Thu gom thuốc", "Xây tường làng (Xếp gạch)", "Sửa cổng làng (Phím lượt)", "Đốt lò rèn (Đúng nhịp)",
-        "Hàng siêu thị", "Bạn học nhờ vả", "Tuần tra đồn cảnh sát", "Thử sức Tháp", "Đấu trường", "Ôn luyện"
-    };
+        "Cùng luyện với Bạn học", "Cùng luyện với Hoa", "Cùng luyện với GVCN", "Cùng luyện với Hiệu trưởng", "Cùng luyện với Cảnh sát",
+        "Thuốc cho trạm y tế", "Dọn dẹp làng", "Hàng siêu thị", "Bạn học nhờ vả", "Tuần tra đồn cảnh sát",
+        "Thử sức ở Tháp", "Đấu trường", "Ôn luyện"};
 
-    public static final String[] REASON = {
-        "Quái dạt vào bãi tập làm học viên không thể ra sân.",
-        "Đê sông bị nứt, quái rình rập phá hoại mùa màng.",
-        "Rừng rậm dày đặc yêu khí, đoàn tiếp tế bị kẹt.",
-        "Hành lang trường xuất hiện quái lạc lối.",
-        "Đồn cảnh sát thiếu người canh gác vòng ngoài.",
-        "Trạm y tế cần dọn sạch ổ dịch quanh khu vực.",
-        "Quái chiếm lối vào siêu thị, thiếu lương thực.",
-        "Nghĩa địa động mồ, dân làng không dám đi ngang.",
-        "Đầm lầy sinh quái độc đe dọa nguồn nước.",
-        "Chợ phiên tê liệt vì quái quấy phá.",
-        "Nhà máy bỏ hoang phát ra tiếng gầm lạ.",
-        "Hầm mỏ sập lối phụ, quái chui lên.",
-        "Tàu cá không thể cập bến vì hải quái.",
-        "Bão tuyết kéo theo bầy quái xuống núi.",
-        "Quái tấn công đồng loạt khắp nơi khi mọi người dồn lực.",
-        "Mọi người đã tiến vào Hang Yêu Vương quyết chiến.",
-        "Hiệu trưởng cần nắm tiến độ rèn luyện của em.",
-        "Lò rèn thiếu sắt vụn để tôi luyện vũ khí.",
-        "Cần mảnh khiên từ hầm mỏ để gia cố giáp.",
-        "Cần mảnh vải ma thuật để khâu áo choàng.",
-        "Cần phế liệu nhà máy cho dự án chế tạo.",
-        "Vỏ sò quý hiếm dùng làm lõi trang bị.",
-        "Tinh thể băng giữ nhiệt cho giáp cấp cao.",
-        "Kho vật liệu đang cạn kiệt trước đại chiến.",
-        "Bạn học muốn rèn phối hợp đội hình thực chiến.",
-        "Hoa muốn kiểm tra nhịp đánh đôi với cậu.",
-        "GVCN cần kèm thêm bài tập phối hợp.",
-        "Hiệu trưởng muốn thị phạm chiến thuật nhóm.",
-        "Cảnh sát cần hỗ trợ truy quét quy mô lớn.",
-        "Đội tuần tra liên quân cần thêm trận cọ xát.",
-        "Cần duy trì thế trận phối hợp ở vùng nguy hiểm.",
-        "Kho y tế thiếu thuốc cấp cứu cho thương binh.",
-        "Tường bao làng sụp đổ sau đợt công kích.",
-        "Cổng chính kẹt cơ cấu khóa cần sửa khẩn.",
-        "Lò rèn nguội lạnh, cần canh nhịp nung thép.",
-        "Quái phá kho hàng siêu thị.",
-        "Bạn học cần dọn đường quanh trường.",
-        "Cần rà soát an ninh quanh đồn.",
-        "Cần kiểm chứng giới hạn sức mạnh ở Tháp.",
-        "Đấu trường mở giải thử thách tân binh.",
-        "Cần nâng thể lực cơ bản trước khi đi xa."
-    };
-
-    public static final String[] DESC = REASON;
+    public static final String[] DESC = {
+        "Diệt quái ở Bãi luyện tập.", "Diệt quái ở Con đê.", "Diệt quái ở Rừng rậm.", "Diệt quái ở Trường học.",
+        "Diệt quái ở Đồn cảnh sát.", "Diệt quái ở Trạm y tế.", "Diệt quái ở Siêu thị.", "Diệt quái ở Nghĩa địa.",
+        "Diệt quái ở Đầm lầy.", "Diệt quái ở Khu chợ.", "Diệt quái ở Nhà máy bỏ hoang.", "Diệt quái ở Hầm mỏ.",
+        "Diệt quái ở Bờ biển.", "Diệt quái ở Núi tuyết.",
+        "Hãy rèn luyện đến Lv35 rồi quay lại báo với tôi.",
+        "Đến sân trường gặp Hiệu trưởng, báo cáo tình hình luyện tập.",
+        "Hãy rèn luyện đến Lv45, rồi vào Cổng Hang.",
+        "Diệt quái bất kỳ để lấy sắt vụn (thưởng mảnh Kiếm).",
+        "Diệt quái ở Hầm mỏ (thưởng mảnh Khiên).",
+        "Diệt quái bất kỳ (thưởng mảnh Áo choàng).",
+        "Diệt quái ở Nhà máy (thưởng mảnh Súng).",
+        "Diệt quái ở Bờ biển (thưởng mảnh Găng tay vô cực).",
+        "Diệt quái ở Núi tuyết (thưởng mảnh Giáp Iron Man).",
+        "Diệt thật nhiều quái (thưởng mảnh Giáp Iron Man).",
+        "Bạn học đi cùng bạn đánh quái (Bạn học nhận gấp đôi EXP).",
+        "Hoa đi cùng bạn đánh quái (Hoa nhận gấp đôi EXP).",
+        "GVCN đi cùng bạn đánh quái (GVCN nhận gấp đôi EXP).",
+        "Hiệu trưởng đi cùng bạn đánh quái (nhận gấp đôi EXP).",
+        "Cảnh sát đi cùng bạn đánh quái (nhận gấp đôi EXP).",
+        "Diệt quái ở Trạm y tế để lấy thuốc.", "Diệt quái bất kỳ cho làng yên ổn.",
+        "Diệt quái ở Siêu thị.", "Diệt quái ở Trường học giúp tôi.", "Diệt quái ở Đồn cảnh sát.",
+        "Lên đến tầng 5 của Tháp thử thách.", "Thắng các trận ở Đấu trường.",
+        "Rèn luyện đến Lv15."};
 }
