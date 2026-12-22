@@ -22,7 +22,7 @@
  *      ending                 kết thúc game
  *
  * Giai đoạn truyện (st):
- *  0 mở đầu | 1 sân trường | 2 làng quê (luyện tập, nhiệm vụ) | 3 con đê | 4 làng quê (luyện một mình đến Lv45)
+ *  0 mở đầu | 1 sân trường | 2 làng quê (luyện tập, nhiệm vụ) | 3 con đê | 4 làng quê (luyện một mình đến cấp cao hơn)
  *  5-8 bốn tướng | 9 Yêu Vương | 10 Yêu Vương Khổng Lồ | 11 kết thúc ngoài đời
  */
 public class Story {
@@ -256,7 +256,7 @@ public class Story {
             "@map:6:28:12",
             "@bg:0",
             "|Tuấn trở về làng quê. Hoa đã không còn... Cậu siết chặt nắm tay.",
-            "|Hãy gặp Trưởng thôn, tiếp tục rèn luyện đến Lv45 rồi vào Cổng Hang (cổng cuối cùng trong làng)."
+            "|Hãy gặp Trưởng thôn, tiếp tục rèn luyện đến cấp cao hơn rồi vào Cổng Hang (cổng cuối cùng trong làng)."
         },
         // 18 - VÀO HANG, ải 1: cặp GVCN + Hiệu trưởng
         {

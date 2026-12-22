@@ -1,7 +1,7 @@
 /**
  * Dữ liệu nhiệm vụ. Mỗi hàng Q: {người giao, loại, a, b, cấpMin, stMin, stMax, vàng, exp, đồ, mảnhĐồ, sốMảnh, thuốc}
  *  loại: 1 diệt quái bất kỳ (b con) | 2 diệt quái ở bản đồ a (b con) | 3 đạt cấp a
- *        4 cùng luyện: nhân vật a đi cùng b trận (nhân vật phụ nhận gấp đôi EXP)
+ *        4 cùng luyện: nhân vật a đi cùng b trận (ẩn: nhân vật phụ x2 EXP)
  *        5 báo cáo (do truyện) | 6 Tháp thử thách đến tầng a | 7 Đấu trường thắng b trận
  */
 public class Quests {
@@ -26,9 +26,9 @@ public class Quests {
         {7, 2, 15, 12, 32, 2, 4, 533, 3800, 0, 11, 2, 4},
         {7, 2, 16, 12, 34, 2, 4, 600, 4500, 0, 0, 0, 4},
         // ---- Trưởng thôn: nhiệm vụ chính ----
-        {7, 3, 35, 0, 20, 2, 2, 1000, 0, 0, 0, 0, 5},      // 14: đạt Lv35
+        {7, 5, 0, 0, 20, 2, 2, 1000, 0, 0, 0, 0, 5},      // 14: đạt Lv35
         {7, 5, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0},            // 15: báo cáo Hiệu trưởng ở sân trường
-        {7, 3, 45, 0, 1, 4, 4, 2000, 0, 0, 0, 0, 8},        // 16: đạt Lv45, vào Cổng Hang
+        {7, 5, 0, 0, 0, 4, 4, 2000, 0, 0, 0, 0, 8},        // 16: đạt Lv45, vào Cổng Hang
         // ---- Thợ rèn: nhiệm vụ lấy mảnh ghép ----
         {8, 1, 0, 10, 6, 2, 4, 53, 100, 0, 9, 3, 0},
         {8, 2, 14, 12, 14, 2, 4, 66, 300, 0, 19, 4, 0},
@@ -97,34 +97,34 @@ public class Quests {
     public static final String[] TITLE = {
         "Bãi luyện tập", "Con đê", "Rừng rậm", "Trường học", "Đồn cảnh sát", "Trạm y tế", "Siêu thị",
         "Nghĩa địa", "Đầm lầy", "Khu chợ", "Nhà máy bỏ hoang", "Hầm mỏ", "Bờ biển", "Núi tuyết",
-        "Rèn luyện đến Lv35", "Báo cáo hiệu trưởng", "Rèn luyện đến Lv45",
+        "Báo cáo tập luyện", "Báo cáo hiệu trưởng", "Quét sạch quái vật",
         "Sắt vụn", "Mảnh khiên", "Mảnh áo choàng", "Phế liệu nhà máy", "Vỏ sò quý", "Tinh thể băng", "Gom vật liệu",
         "Cùng luyện với Bạn học", "Cùng luyện với Hoa", "Cùng luyện với GVCN", "Cùng luyện với Hiệu trưởng", "Cùng luyện với Cảnh sát",
         "Thuốc cho trạm y tế", "Dọn dẹp làng", "Hàng siêu thị", "Bạn học nhờ vả", "Tuần tra đồn cảnh sát",
         "Thử sức ở Tháp", "Đấu trường", "Ôn luyện"};
 
     public static final String[] DESC = {
-        "Diệt quái ở Bãi luyện tập.", "Diệt quái ở Con đê.", "Diệt quái ở Rừng rậm.", "Diệt quái ở Trường học.",
-        "Diệt quái ở Đồn cảnh sát.", "Diệt quái ở Trạm y tế.", "Diệt quái ở Siêu thị.", "Diệt quái ở Nghĩa địa.",
-        "Diệt quái ở Đầm lầy.", "Diệt quái ở Khu chợ.", "Diệt quái ở Nhà máy bỏ hoang.", "Diệt quái ở Hầm mỏ.",
-        "Diệt quái ở Bờ biển.", "Diệt quái ở Núi tuyết.",
-        "Hãy rèn luyện đến Lv35 rồi quay lại báo với tôi.",
+        "Thắng các trận đánh quái ở Bãi luyện tập.", "Thắng các trận đánh quái ở Con đê.", "Thắng các trận đánh quái ở Rừng rậm.", "Thắng các trận đánh quái ở Trường học.",
+        "Thắng các trận đánh quái ở Đồn cảnh sát.", "Thắng các trận đánh quái ở Trạm y tế.", "Thắng các trận đánh quái ở Siêu thị.", "Thắng các trận đánh quái ở Nghĩa địa.",
+        "Thắng các trận đánh quái ở Đầm lầy.", "Thắng các trận đánh quái ở Khu chợ.", "Thắng các trận đánh quái ở Nhà máy bỏ hoang.", "Thắng các trận đánh quái ở Hầm mỏ.",
+        "Thắng các trận đánh quái ở Bờ biển.", "Thắng các trận đánh quái ở Núi tuyết.",
+        "Trưởng thôn muốn nghe cháu báo cáo việc tập luyện.",
         "Đến sân trường gặp Hiệu trưởng, báo cáo tình hình luyện tập.",
-        "Hãy rèn luyện đến Lv45, rồi vào Cổng Hang.",
-        "Diệt quái bất kỳ để lấy sắt vụn (thưởng mảnh Kiếm).",
-        "Diệt quái ở Hầm mỏ (thưởng mảnh Khiên).",
-        "Diệt quái bất kỳ (thưởng mảnh Áo choàng).",
-        "Diệt quái ở Nhà máy (thưởng mảnh Súng).",
-        "Diệt quái ở Bờ biển (thưởng mảnh Găng tay vô cực).",
-        "Diệt quái ở Núi tuyết (thưởng mảnh Giáp Iron Man).",
-        "Diệt thật nhiều quái (thưởng mảnh Giáp Iron Man).",
-        "Bạn học đi cùng bạn đánh quái (Bạn học nhận gấp đôi EXP).",
-        "Hoa đi cùng bạn đánh quái (Hoa nhận gấp đôi EXP).",
-        "GVCN đi cùng bạn đánh quái (GVCN nhận gấp đôi EXP).",
-        "Hiệu trưởng đi cùng bạn đánh quái (nhận gấp đôi EXP).",
-        "Cảnh sát đi cùng bạn đánh quái (nhận gấp đôi EXP).",
-        "Diệt quái ở Trạm y tế để lấy thuốc.", "Diệt quái bất kỳ cho làng yên ổn.",
-        "Diệt quái ở Siêu thị.", "Diệt quái ở Trường học giúp tôi.", "Diệt quái ở Đồn cảnh sát.",
+        "Đạt cấp yêu cầu và thắng 3 trận ở mỗi vùng, rồi báo Trưởng thôn.",
+        "Thắng các trận đánh quái bất kỳ để lấy sắt vụn (thưởng mảnh Kiếm).",
+        "Thắng các trận đánh quái ở Hầm mỏ (thưởng mảnh Khiên).",
+        "Thắng các trận đánh quái bất kỳ (thưởng mảnh Áo choàng).",
+        "Thắng các trận đánh quái ở Nhà máy (thưởng mảnh Súng).",
+        "Thắng các trận đánh quái ở Bờ biển (thưởng mảnh Găng tay vô cực).",
+        "Thắng các trận đánh quái ở Núi tuyết (thưởng mảnh Giáp Iron Man).",
+        "Thắng thật nhiều trận (thưởng mảnh Giáp Iron Man).",
+        "Bạn học đi cùng bạn đánh quái.",
+        "Hoa đi cùng bạn đánh quái.",
+        "GVCN đi cùng bạn đánh quái.",
+        "Hiệu trưởng đi cùng bạn đánh quái.",
+        "Cảnh sát đi cùng bạn đánh quái.",
+        "Thắng các trận đánh quái ở Trạm y tế để lấy thuốc.", "Thắng các trận đánh quái bất kỳ cho làng yên ổn.",
+        "Thắng các trận đánh quái ở Siêu thị.", "Thắng các trận đánh quái ở Trường học giúp tôi.", "Thắng các trận đánh quái ở Đồn cảnh sát.",
         "Lên đến tầng 5 của Tháp thử thách.", "Thắng các trận ở Đấu trường.",
         "Rèn luyện đến Lv15."};
 }

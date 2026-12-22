@@ -58,7 +58,7 @@ public class Game extends GameCanvas implements Runnable {
     // ---- trạng thái game ----
     private Hero[] roster = new Hero[6];
     private Hero tuan;
-    private boolean love, lastLost, hasSave;
+    private boolean love, lastLost, hasSave, leaveLair;
     private int gold, potions, mpots, st, towerFloor, arenaWins;
     private int[] gear = new int[Items.N];
     private int[] frag = new int[Items.N];
@@ -103,7 +103,8 @@ public class Game extends GameCanvas implements Runnable {
     private int rType, rA, rB;
     private int bPhase, bSel, bActor, bShield, bRound, potBackup;
     private int bTimer, bAfter, bFoeIdx, bTarget, bTMode, bAct, bSkSel, bSkill;
-    private boolean bSupportUsed;
+    private boolean bSupportUsed, bPotAsk, bMp;
+    private int mpBackup;
     private int[][] heroCd = new int[6][4];
     private boolean[] heroStun = new boolean[6];
     private String bMsg = "", banner = "";
@@ -406,7 +407,23 @@ public class Game extends GameCanvas implements Runnable {
         if (code >= 0) {
             runScript(code, MAP);
         } else if (code == -200) {
-            if (st == 2 && qs[15] == 1) runScript(Story.S_ASSAULT, MAP);
+            if (st == 2 && qs[15] == 1) {
+                runScript(Story.S_ASSAULT, MAP);
+                String ht = Quests.GNAME[2] + "|";
+                String[] pre = {ht + "Em đến rồi. Việc tập luyện thế nào?",
+                    "Tuấn|Em mạnh hơn rồi ạ... nhưng em vẫn hơi sợ.",
+                    ht + "Sợ cũng được. Điều gì làm em lo nhất?",
+                    "Tuấn|Em sợ không bảo vệ nổi mọi người.",
+                    ht + "Em không chiến đấu một mình đâu.",
+                    "Tuấn|Vâng... em sẽ cố hết sức."};
+                String[] all = new String[pre.length + script.length - sp + 1];
+                System.arraycopy(pre, 0, all, 0, pre.length);
+                all[pre.length] = cutName + "|" + cutText;
+                System.arraycopy(script, sp, all, pre.length + 1, script.length - sp);
+                script = all;
+                sp = 0;
+                nextLine();
+            }
             else if (st == 2) runScript(Story.S_HT_IDLE, MAP);
             else runScript(Story.S_T_HT, MAP);
         } else if (code <= -100) {
@@ -420,7 +437,7 @@ public class Game extends GameCanvas implements Runnable {
         if (mapId == WorldMap.VILLAGE && st < 2) return "Chưa thể rời trường lúc này.";
         if (mapId == 5) {
             if (st < 4) return "Chưa đến lúc vào hang.";
-            if (st == 4 && tuan.lv < Story.LAIR_LV) return "Cần đạt Lv" + Story.LAIR_LV + " mới vào được hang!";
+            if (st == 4 && qs[16] != 3) return "Hãy hoàn thành nhiệm vụ của Trưởng thôn trước!";
         }
         return null;
     }
@@ -598,9 +615,10 @@ public class Game extends GameCanvas implements Runnable {
     private boolean qAvail(int i) {
         int[] q = Quests.Q[i];
         if (qs[i] != 0 || tuan.lv < q[4] || st < q[5] || st > q[6]) return false;
-        if (i == 15) {
+        if (i == 15 && qs[14] != 3) return false;
+        if (i == 14) {
             for (int k = 0; k < Quests.N; k++) {
-                if (k != 15 && Quests.Q[k][5] <= 2 && Quests.Q[k][6] >= 2 && qs[k] != 3) return false;
+                if ((k < 14 || k > 16) && Quests.Q[k][5] <= 2 && Quests.Q[k][6] >= 2 && qs[k] != 3) return false;
             }
         }
         return true;
@@ -609,10 +627,11 @@ public class Game extends GameCanvas implements Runnable {
     private String qProgress(int i) {
         int[] q = Quests.Q[i];
         int t = q[1];
+        if (i == 16) return "Lv" + tuan.lv + "/" + qp[16] + ", vùng " + mapsDone() + "/14";
         if (t == Quests.T_LEVEL) return "Lv" + tuan.lv + "/" + q[2];
         if (t == Quests.T_TOWER) return "Tầng " + towerFloor + "/" + q[2];
         if (t == Quests.T_REPORT) return "chưa báo cáo";
-        return qp[i] + "/" + q[3];
+        return qp[i] + "/" + q[3] + (t == Quests.T_KILL || t == Quests.T_KILLMAP ? " trận" : "");
     }
 
     private String qReward(int i) {
@@ -648,13 +667,27 @@ public class Game extends GameCanvas implements Runnable {
         for (int i = 0; i < Quests.N; i++) {
             if (qs[i] != 1) continue;
             int[] q = Quests.Q[i];
+            if (i == 16) {
+                if (qp[16] > 0 && tuan.lv >= qp[16] && mapsDone() == 14) qs[16] = 2;
+                continue;
+            }
             if (q[1] == Quests.T_LEVEL && tuan.lv >= q[2]) qs[i] = 2;
             else if (q[1] == Quests.T_TOWER && towerFloor >= q[2]) qs[i] = 2;
             else if (q[1] == Quests.T_ARENA && arenaWins >= q[3]) qs[i] = 2;
         }
     }
 
+    private int mapsDone() {
+        int n = 0;
+        for (int i = 0; i < 14; i++) if (qp[i] >= 3) n++;
+        return n;
+    }
+
     private void qKill(int mapId) {
+        if (qs[16] == 1) {
+            for (int i = 0; i < 14; i++) if (Quests.Q[i][2] == mapId && qp[i] < 3) qp[i]++;
+            qCheck();
+        }
         for (int i = 0; i < Quests.N; i++) {
             if (qs[i] != 1) continue;
             int[] q = Quests.Q[i];
@@ -812,8 +845,10 @@ public class Game extends GameCanvas implements Runnable {
                 break;
             case L_NPC:
                 lTitle = Quests.GNAME[arg];
+                boolean shown = false;
                 for (int i = 0; i < Quests.N; i++) {
-                    if (Quests.Q[i][0] != arg || qs[i] == 3) continue;
+                    if (Quests.Q[i][0] != arg || qs[i] == 3 || shown) continue;
+                    if (arg == 7 && (qs[i] != 0 || qAvail(i))) shown = true;
                     if (qs[i] == 0 && qAvail(i)) add("[!] " + Quests.TITLE[i], true, i);
                     else if (qs[i] == 1) add("[..] " + Quests.TITLE[i] + " " + qProgress(i), true, i);
                     else if (qs[i] == 2) add("[?] " + Quests.TITLE[i] + " - nhận thưởng", true, i);
@@ -824,13 +859,17 @@ public class Game extends GameCanvas implements Runnable {
                 break;
             case L_CHEAT:
                 lTitle = "Cheat (test)";
-                String[] cheats = {"+1 cấp", "+5 cấp", "+10000 vàng", "Đủ đồ + mảnh", "+99 thuốc", "Đóng"};
+                String[] cheats = {"+1 cấp", "+5 cấp", "+10000 vàng", "Đủ đồ + mảnh", "+99 thuốc", "Xong nhiệm vụ đang làm", "Đóng"};
                 for (int i = 0; i < cheats.length; i++) add(cheats[i], true, i);
                 break;
             case L_JOURNAL:
                 lTitle = "Nhiệm vụ";
+                if (qs[16] == 1) {
+                    add("Đạt Lv" + qp[16] + " (hiện Lv" + tuan.lv + ")", true, 16);
+                    for (int i = 0; i < 14; i++) add("Quái " + Quests.TITLE[i] + " " + qp[i] + "/3", true, 16);
+                }
                 for (int i = 0; i < Quests.N; i++) {
-                    if (qs[i] == 1) add(Quests.TITLE[i] + " " + qProgress(i), true, i);
+                    if (qs[i] == 1 && i != 16) add(Quests.TITLE[i] + " " + qProgress(i), true, i);
                     else if (qs[i] == 2) add("[xong] " + Quests.TITLE[i], true, i);
                 }
                 if (lN == 0) add("(chưa có nhiệm vụ)", false, -1);
@@ -960,18 +999,59 @@ public class Game extends GameCanvas implements Runnable {
         "Ta trông làng này bốn mươi năm, chưa thấy quái hung dữ thế.",
         "Thép tốt phải qua lửa đỏ. Người cũng vậy thôi!"};
 
+    private void say(String[] lines) {
+        state = MAP;
+        runScript(Story.S_T_VILL, MAP);
+        script = lines;
+        sp = 0;
+        nextLine();
+    }
+
     private void cheat(int id) {
         if (id == 0) tuan.setLevel(tuan.lv + 1);
         else if (id == 1) tuan.setLevel(tuan.lv + 5);
         else if (id == 2) gold += 10000;
         else if (id == 3) for (int i = 1; i < Items.N; i++) { gear[i]++; frag[i] += 15; }
         else if (id == 4) { potions += 99; mpots += 99; }
-        else { state = MAP; return; }
+        else if (id == 5) {
+            for (int i = 0; i < Quests.N; i++) if (i != 15 && qs[i] == 1) qs[i] = 2;
+            coopPartner = -1;
+            coopQuest = -1;
+        } else { state = MAP; return; }
         qCheck();
         toast("Cheat OK - Tuấn Lv" + tuan.lv);
     }
 
     private void npcChoose(int id) {
+        if (id == 16 && qs[16] != 3) {
+            String tl = Quests.GNAME[7] + "|";
+            if (qs[16] == 2 && qp[16] > 0) {
+                qTurnIn(16);
+                say(new String[] {tl + "Mọi người đã đến Hang yêu vương để chiến đấu rồi.",
+                    "Tuấn|Mong mọi người không sao, cháu sẽ đến đó ngay!",
+                    "|Nhiệm vụ cuối: đến Hang yêu vương tiêu diệt Yêu Vương."});
+            } else if (qs[16] == 0 || qp[16] == 0) {
+                for (int i = 0; i < 14; i++) qp[i] = 0;
+                qp[16] = tuan.lv + 15;
+                qs[16] = 1;
+                say(new String[] {tl + "Muốn qua cổng Hang, cháu phải đạt Lv" + qp[16] + ".",
+                    "Tuấn|Cháu đồng ý ạ.",
+                    "@flash", "@flash",
+                    "Loa cảnh báo|Mọi người đang tập trung tổng tấn công nên thiếu người bảo vệ!",
+                    "@flash",
+                    "Loa cảnh báo|Quái vật đang đồng loạt tấn công khắp cả nước, đề nghị mọi người rút vào hầm trú ẩn!",
+                    "Tuấn|(Ta sẽ quét sạch bầy lũ này để bảo vệ mọi người trước khi tấn công Yêu Vương.)",
+                    "|Nhiệm vụ cập nhật: đạt Lv" + qp[16] + " và thắng 3 trận quái ở mỗi vùng."});
+            } else toast(qProgress(16));
+            return;
+        }
+        if (id == 14 && qs[14] != 3) {
+            qTurnIn(14);
+            qs[15] = 1;
+            say(new String[] {Quests.GNAME[7] + "|Cháu đã mạnh hơn nhiều, hãy đi báo cáo với thầy hiệu trưởng nhé.",
+                "Tuấn|Vâng, cháu đi ngay ạ."});
+            return;
+        }
         if (id == -3) {
             state = MAP;
         } else if (id == -2) {
@@ -1027,7 +1107,7 @@ public class Game extends GameCanvas implements Runnable {
                 toast(t.name + " đầy MP rồi");
             } else {
                 mpots--;
-                t.mp = Math.min(t.maxMp, t.mp + Math.max(20, t.maxMp * 40 / 100));
+                t.mp = Math.min(t.maxMp, t.mp + Math.max(20, t.maxMp * 30 / 100));
                 toast(t.name + " hồi MP");
             }
         } else {
@@ -1103,7 +1183,7 @@ public class Game extends GameCanvas implements Runnable {
             }
             case L_BAG:
                 if (id == -1) return "Thuốc HP: hồi 30% máu tối đa (ít nhất 60). Dùng cho một nhân vật.";
-                if (id == -2) return "Thuốc MP: hồi 40% MP tối đa. Dùng cho một nhân vật.";
+                if (id == -2) return "Thuốc MP: hồi 30% MP tối đa. Dùng cho một nhân vật.";
                 if (id == 0) return "";
                 return Items.info(id);
             case L_BAGHERO: {
@@ -1115,7 +1195,7 @@ public class Game extends GameCanvas implements Runnable {
             }
             case L_SHOP:
                 if (id == -1) return "Thuốc HP: hồi 30% máu tối đa (ít nhất 60).";
-                if (id == -2) return "Thuốc MP: hồi 40% MP tối đa.";
+                if (id == -2) return "Thuốc MP: hồi 30% MP tối đa.";
                 return Items.info(id) + " Bạn đang có " + gear[id] + ".";
             case L_SMITH:
                 return Items.info(id) + " Bạn có " + frag[id] + " mảnh. Mảnh nhận từ nhiệm vụ Thợ rèn, đấu trường và rơi từ quái.";
@@ -1365,13 +1445,14 @@ public class Game extends GameCanvas implements Runnable {
             battleEntity = -1;
             rType = 0;
             rA = toInt(a[1]);
+            Monster.lairLv = tuan.lv;
             startBattle(Monster.group(rA), toInt(a[2]), a.length > 3 ? toInt(a[3]) : 0);
         } else if (cmd.equals("wave")) {
             script = null;
             bKind = 0;
             battleEntity = -1;
             rType = 1;
-            rA = waveLevel(toInt(a[1]));
+            rA = st == 4 ? tuan.lv : waveLevel(toInt(a[1]));
             rB = toInt(a[2]);
             startBattle(Monster.wave(rA, rB), toInt(a[3]), a.length > 4 ? toInt(a[4]) : 0);
         } else if (cmd.equals("ending")) {
@@ -1551,6 +1632,8 @@ public class Game extends GameCanvas implements Runnable {
             heroStun[i] = false;
         }
         potBackup = potions;
+        mpBackup = mpots;
+        bPotAsk = false;
         bShield = 0;
         bRound = 0;
         bFoeIdx = 0;
@@ -1697,6 +1780,12 @@ public class Game extends GameCanvas implements Runnable {
         lastLost = lost;
         for (int i = 0; i < roster.length; i++) if (roster[i].hp <= 0) roster[i].hp = 1;
         state = MAP;
+        if (leaveLair) {
+            leaveLair = false;
+            healParty(100);
+            warp(6, 28, 12);
+            return;
+        }
         if (n >= 0) runScript(n, MAP);
     }
 
@@ -1705,11 +1794,25 @@ public class Game extends GameCanvas implements Runnable {
     private void updateBattleMenu(int pr) {
         if ((pr & (K_LEFT | K_RIGHT)) != 0) bSel ^= 1;
         if ((pr & (K_UP | K_DOWN)) != 0) bSel ^= 2;
+        if (bPotAsk) {
+            if ((pr & K_BACK) != 0 || ((pr & K_OK) != 0 && bSel > 1)) {
+                bPotAsk = false;
+                bSel = 2;
+            } else if ((pr & K_OK) != 0) {
+                bMp = bSel == 1;
+                if ((bMp ? mpots : potions) <= 0) banner("Hết loại thuốc này!", 900);
+                else {
+                    bPotAsk = false;
+                    startTarget(2, 2);
+                }
+            }
+            return;
+        }
         if ((pr & K_OK) != 0) chooseOption(bSel);
     }
 
     private boolean canPotion() {
-        return tuanIn() && potions > 0 && !bSupportUsed;
+        return tuanIn() && (potions > 0 || mpots > 0) && !bSupportUsed;
     }
 
     private void chooseOption(int i) {
@@ -1723,12 +1826,19 @@ public class Game extends GameCanvas implements Runnable {
                 break;
             case 2:
                 if (!tuanIn()) banner("Chỉ dùng thuốc khi có Tuấn trong trận!", 1100);
-                else if (potions <= 0) banner("Hết thuốc rồi!", 900);
+                else if (potions <= 0 && mpots <= 0) banner("Hết thuốc rồi!", 900);
                 else if (bSupportUsed) banner("Lượt này đã dùng thuốc rồi!", 1000);
-                else startTarget(2, 2);
+                else {
+                    bPotAsk = true;
+                    bSel = 0;
+                }
                 break;
             default:
-                if (foes[0].boss != 0) banner("Không thể bỏ chạy lúc này!", 1000);
+                if (st == 4 && foes[0].boss != 0) {
+                    leaveLair = true;
+                    banner("Rút lui khỏi Hang!", 900);
+                    anim(900, A_EXIT);
+                } else if (foes[0].boss != 0) banner("Không thể bỏ chạy lúc này!", 1000);
                 else if (U.rnd(100) < 60) {
                     banner("Cả đội chạy thoát!", 900);
                     anim(900, A_EXIT);
@@ -1826,9 +1936,15 @@ public class Game extends GameCanvas implements Runnable {
         } else if (act == 1) {
             doSkill(a, bSkill, tgt);
         } else {
-            potions--;
             bSupportUsed = true;
-            healHero(bt[tgt], Math.max(60, bt[tgt].maxHp * 30 / 100));
+            if (bMp) {
+                mpots--;
+                bt[tgt].mp = Math.min(bt[tgt].maxMp, bt[tgt].mp + Math.max(20, bt[tgt].maxMp * 30 / 100));
+                banner(bt[tgt].name + " hồi MP", 900);
+            } else {
+                potions--;
+                healHero(bt[tgt], Math.max(60, bt[tgt].maxHp * 30 / 100));
+            }
             anim(700, A_MENU);
         }
     }
@@ -2047,7 +2163,7 @@ public class Game extends GameCanvas implements Runnable {
         int share = cnt > 0 ? ex / cnt : 0;
         if (ex > 0 && share < 1) share = 1;
         String m = "THẮNG!";
-        if (share > 0) m += "\nMỗi người +" + share + " EXP" + (coopX2 ? " (người đi cùng x2)" : "");
+        if (share > 0) m += "\nMỗi người +" + share + " EXP";
         if (gd > 0) m += "\n+" + gd + " vàng";
         for (int i = 0; i < bt.length && share > 0; i++) {
             Hero r = bt[i];
@@ -2070,8 +2186,8 @@ public class Game extends GameCanvas implements Runnable {
                         m += "\nNhặt mảnh " + Items.NAME[f];
                     }
                 }
-                qKill(map.id);
             }
+            qKill(map.id);
             if (dp > 0) {
                 potions += dp;
                 m += "\nNhặt được " + dp + " thuốc";
@@ -2114,8 +2230,9 @@ public class Game extends GameCanvas implements Runnable {
         tuan.hp = tuan.maxHp;
         tuan.mp = tuan.maxMp;
         String refund = "";
-        if (potions < potBackup) {
-            potions = potBackup;
+        if (potions < potBackup || mpots < mpBackup) {
+            potions = Math.max(potions, potBackup);
+            mpots = Math.max(mpots, mpBackup);
             refund = " (Thuốc đã dùng được hoàn lại.)";
         }
         for (int k = 0; k < 4; k++) heroCd[0][k] = 0;
@@ -2851,8 +2968,12 @@ public class Game extends GameCanvas implements Runnable {
             return;
         }
         boolean live = (bPhase == B_MENU);
-        String[] items = {"Đánh", "Kỹ năng", "Thuốc x" + potions, "Chạy"};
-        boolean[] ok = {true, true, canPotion(), foes[0].boss == 0};
+        String[] items = {"Đánh", "Kỹ năng", "Thuốc", "Chạy"};
+        boolean[] ok = {true, true, canPotion(), foes[0].boss == 0 || st == 4};
+        if (bPotAsk) {
+            items = new String[] {"Thuốc HP x" + potions, "Thuốc MP x" + mpots, "Quay lại", ""};
+            ok = new boolean[] {potions > 0, mpots > 0, true, true};
+        }
         for (int i = 0; i < 4; i++) {
             int x = 12 + (i % 2) * cw;
             int y = i < 2 ? r1 : r2;
