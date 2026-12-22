@@ -8,7 +8,7 @@ import java.util.Vector;
  * Làng quê có 15 cổng dẫn tới các bản đồ; mọi bản đồ khác có 1 cổng trở về làng ở rìa trái.
  */
 public class WorldMap {
-    public static final int FLOOR = 0, WALL = 1, TREE = 2, GRASS = 3, PORTAL = 4, INN = 5, SHOP = 6, WATER = 7, TOWER = 8, ARENA = 9;
+    public static final int FLOOR = 0, WALL = 1, TREE = 2, GRASS = 3, PORTAL = 4, INN = 5, SHOP = 6, WATER = 7, TOWER = 8, ARENA = 9, PLAY = 10;
     public static final int N = 17;
     public static final int VILLAGE = 6;
 
@@ -172,6 +172,7 @@ public class WorldMap {
                 m.setSpecial(12, 8, SHOP);   // cửa hàng
                 m.setSpecial(46, 10, TOWER); // Tháp thử thách
                 m.setSpecial(52, 10, ARENA); // Đấu trường
+                m.setSpecial(49, 10, PLAY);  // Khu vui chơi
                 m.spawnX = 28;
                 m.spawnY = 12;
                 break;

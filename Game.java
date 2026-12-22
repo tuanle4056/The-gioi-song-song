@@ -13,7 +13,11 @@ import javax.microedition.rms.RecordStore;
  * Kích thước lấy từ getWidth()/getHeight() nên chạy được cả ngang (320x240) lẫn dọc (240x320).
  */
 public class Game extends GameCanvas implements Runnable {
-    private static final int TITLE = 0, MAP = 1, BATTLE = 2, LIST = 3, OVER = 4, CUT = 5, END = 6;
+    private static final int TITLE = 0, MAP = 1, BATTLE = 2, LIST = 3, OVER = 4, CUT = 5, END = 6, MINI = 7;
+    private static final int L_PICK = 12, L_GAMES = 13;
+    private int pick, arLv = 5;
+    private int[] heroFloor = new int[6];
+    private MiniGame mini;
     private static final int K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_OK = 16, K_MENU = 32, K_BACK = 64;
     private static final int TS = 16;
     // loại danh sách
@@ -295,6 +299,10 @@ public class Game extends GameCanvas implements Runnable {
             case TITLE: case LIST: updateList(pr); break;
             case MAP: updateMap(dt, pr); break;
             case BATTLE: updateBattle(dt, pr); break;
+            case MINI:
+                mini.update(pr, dt);
+                if (mini.over) endMini();
+                break;
             case CUT:
                 if (flashT > 0) flashT -= dt;
                 if ((pr & K_OK) != 0) nextLine();
@@ -321,6 +329,7 @@ public class Game extends GameCanvas implements Runnable {
         mpots = 1;
         st = 0;
         towerFloor = 0;
+        heroFloor = new int[6];
         arenaWins = 0;
         coopPartner = -1;
         coopLeft = 0;
@@ -472,7 +481,8 @@ public class Game extends GameCanvas implements Runnable {
         if (checkEvents()) return;
         if (tile == WorldMap.INN) toast("Nơi nghỉ: OK để hồi HP/MP");
         else if (tile == WorldMap.SHOP) toast("Cửa hàng: nhấn OK");
-        else if (tile == WorldMap.TOWER) toast("Tháp thử thách: OK để thử tầng " + (towerFloor + 1));
+        else if (tile == WorldMap.TOWER) toast("Tháp thử thách: nhấn OK");
+        else if (tile == WorldMap.PLAY) toast("Khu vui chơi: nhấn OK");
         else if (tile == WorldMap.ARENA) toast("Đấu trường: nhấn OK");
         if (state == MAP) checkContact();
     }
@@ -499,9 +509,11 @@ public class Game extends GameCanvas implements Runnable {
             lFromTitle = false;
             openRoot(L_SHOP, 0);
         } else if (tile == WorldMap.TOWER) {
-            startTower();
+            openRoot(L_PICK, 2);
         } else if (tile == WorldMap.ARENA) {
-            startArena();
+            openRoot(L_PICK, 1);
+        } else if (tile == WorldMap.PLAY) {
+            openRoot(L_PICK, 0);
         }
     }
 
@@ -589,25 +601,43 @@ public class Game extends GameCanvas implements Runnable {
         startBattle(fs, -1, 0);
     }
 
+    private int floorOf(int i) {
+        return i == 0 ? towerFloor : heroFloor[i];
+    }
+
+    private void endMini() {
+        int exp = mini.best * 15, g = mini.best * 5;
+        gold += g;
+        roster[pick].addExp(exp);
+        mini = null;
+        state = MAP;
+        held = 0;
+        qCheck();
+        toast("+" + exp + " EXP, +" + g + " vàng");
+    }
+
     private void startTower() {
-        int f = towerFloor + 1;
+        int f = floorOf(pick) + 1;
+        nextTeam = new int[] {pick};
         bKind = 1;
         battleEntity = -1;
         rType = 1;
-        rA = Math.max(3, tuan.lv + f / 2);
+        rA = 2 + f;
         rB = 1 + f % 3;
         startBattle(Monster.wave(rA, rB), -1, 1);
     }
 
     private void startArena() {
-        if (tuan.lv < 20) {
-            toast("Đấu trường: cần đạt Lv20");
+        if (roster[pick].lv < 5) {
+            toast("Đấu trường: cần đạt Lv5");
             return;
         }
         bKind = 2;
         battleEntity = -1;
         rType = 3;
-        startBattle(Monster.arena(tuan.lv, arenaWins), -1, 1);
+        arLv = roster[pick].lv + 1 + U.rnd(3);
+        nextTeam = new int[] {pick};
+        startBattle(Monster.arena(arLv, arenaWins), -1, 1);
     }
 
     // ================================================================ nhiệm vụ
@@ -814,8 +844,8 @@ public class Game extends GameCanvas implements Runnable {
                 break;
             case L_SHOP:
                 lTitle = "Cửa hàng   Vàng: " + gold;
-                add("Thuốc HP (hồi 30%) 20g", true, -1);
-                add("Thuốc MP (hồi 40%) 25g", true, -2);
+                add("Thuốc HP 20g", true, -1);
+                add("Thuốc MP 25g", true, -2);
                 for (int i = 1; i < Items.N; i++) {
                     if (Items.PRICE[i] > 0) add(Items.NAME[i] + " " + Items.PRICE[i] + "g  Lv" + Items.REQ[i], true, i);
                 }
@@ -861,6 +891,17 @@ public class Game extends GameCanvas implements Runnable {
                 lTitle = "Cheat (test)";
                 String[] cheats = {"+1 cấp", "+5 cấp", "+10000 vàng", "Đủ đồ + mảnh", "+99 thuốc", "Xong nhiệm vụ đang làm", "Đóng"};
                 for (int i = 0; i < cheats.length; i++) add(cheats[i], true, i);
+                break;
+            case L_PICK:
+                lTitle = "Chọn nhân vật";
+                for (int i = 0; i < roster.length; i++) {
+                    if (i == 1 && st > 2) continue;
+                    add(roster[i].name + " Lv" + roster[i].lv + (arg == 2 ? " - tầng " + (floorOf(i) + 1) : ""), true, i);
+                }
+                break;
+            case L_GAMES:
+                lTitle = "Khu vui chơi";
+                for (int i = 0; i < 4; i++) add(MiniGame.NAME[i], true, i);
                 break;
             case L_JOURNAL:
                 lTitle = "Nhiệm vụ";
@@ -981,6 +1022,20 @@ public class Game extends GameCanvas implements Runnable {
             case L_CHEAT:
                 cheat(id);
                 if (state != MAP) refresh();
+                break;
+            case L_PICK:
+                pick = id;
+                if (lArg == 0) openChild(L_GAMES, 0);
+                else {
+                    state = MAP;
+                    if (lArg == 1) startArena();
+                    else startTower();
+                }
+                break;
+            case L_GAMES:
+                mini = new MiniGame(id);
+                held = 0;
+                state = MINI;
                 break;
             case L_NPC:
                 npcChoose(id);
@@ -1182,8 +1237,8 @@ public class Game extends GameCanvas implements Runnable {
                 return s;
             }
             case L_BAG:
-                if (id == -1) return "Thuốc HP: hồi 30% máu tối đa (ít nhất 60). Dùng cho một nhân vật.";
-                if (id == -2) return "Thuốc MP: hồi 30% MP tối đa. Dùng cho một nhân vật.";
+                if (id == -1) return "Thuốc HP. Dùng cho một nhân vật.";
+                if (id == -2) return "Thuốc MP. Dùng cho một nhân vật.";
                 if (id == 0) return "";
                 return Items.info(id);
             case L_BAGHERO: {
@@ -1194,8 +1249,8 @@ public class Game extends GameCanvas implements Runnable {
                 return s;
             }
             case L_SHOP:
-                if (id == -1) return "Thuốc HP: hồi 30% máu tối đa (ít nhất 60).";
-                if (id == -2) return "Thuốc MP: hồi 30% MP tối đa.";
+                if (id == -1) return "Thuốc HP.";
+                if (id == -2) return "Thuốc MP.";
                 return Items.info(id) + " Bạn đang có " + gear[id] + ".";
             case L_SMITH:
                 return Items.info(id) + " Bạn có " + frag[id] + " mảnh. Mảnh nhận từ nhiệm vụ Thợ rèn, đấu trường và rơi từ quái.";
@@ -1266,6 +1321,7 @@ public class Game extends GameCanvas implements Runnable {
             o.writeInt(px);
             o.writeInt(py);
             for (int i = 0; i < roster.length; i++) roster[i].write(o);
+            for (int i = 0; i < 6; i++) o.writeInt(heroFloor[i]);
             byte[] b = bo.toByteArray();
             RecordStore rs = RecordStore.openRecordStore("rpgsave", true);
             if (rs.getNumRecords() == 0) rs.addRecord(b, 0, b.length);
@@ -1313,6 +1369,12 @@ public class Game extends GameCanvas implements Runnable {
             for (int i = 0; i < roster.length; i++) {
                 roster[i] = Hero.make(i);
                 roster[i].read(in);
+            }
+            heroFloor = new int[6];
+            try {
+                for (int i = 0; i < 6; i++) heroFloor[i] = in.readInt();
+            } catch (Exception old) {
+                // save cũ chưa có tiến trình tháp riêng
             }
             tuan = roster[0];
             love = false;
@@ -1532,7 +1594,7 @@ public class Game extends GameCanvas implements Runnable {
     private Monster[] makeFoes() {
         if (rType == 0) return Monster.group(rA);
         if (rType == 1) return Monster.wave(rA, rB);
-        if (rType == 3) return Monster.arena(tuan.lv, arenaWins);
+        if (rType == 3) return Monster.arena(arLv, arenaWins);
         return Monster.encounter(map.id, 1 + U.rnd(3), tuan.lv);
     }
 
@@ -2204,10 +2266,11 @@ public class Game extends GameCanvas implements Runnable {
             }
         }
         if (bKind == 1) {
-            towerFloor++;
-            int g = 40 + 20 * towerFloor;
+            if (pick == 0) towerFloor++;
+            else heroFloor[pick]++;
+            int g = 40 + 20 * floorOf(pick);
             gold += g;
-            m += "\nTháp thử thách: lên tầng " + towerFloor + " (+" + g + " vàng)";
+            m += "\nTháp thử thách: lên tầng " + floorOf(pick) + " (+" + g + " vàng)";
         } else if (bKind == 2) {
             arenaWins++;
             int g = 100 + tuan.lv * 10;
@@ -2272,6 +2335,7 @@ public class Game extends GameCanvas implements Runnable {
         switch (state) {
             case TITLE: case LIST: drawList(g); break;
             case MAP: drawMap(g); break;
+            case MINI: mini.draw(g, getWidth(), getHeight()); break;
             case BATTLE: drawBattle(g); break;
             case CUT: drawCut(g); break;
             case OVER: drawOver(g); break;
@@ -2620,6 +2684,15 @@ public class Game extends GameCanvas implements Runnable {
                 g.fillRect(sx + 6, sy + 9, 4, 6);
                 g.setColor(0xCC3333);
                 g.fillRect(sx + 7, sy, 4, 3);
+                break;
+            case WorldMap.PLAY:
+                g.setColor(baseColor);
+                g.fillRect(sx, sy, TS, TS);
+                g.setColor(0xDD44AA);
+                g.fillRect(sx + 2, sy + 4, 12, 10);
+                g.setColor(0xFFEE44);
+                g.fillRect(sx + 4, sy + 1, 8, 3);
+                g.fillRect(sx + 6, sy + 8, 4, 6);
                 break;
             case WorldMap.ARENA:
                 g.setColor(baseColor);

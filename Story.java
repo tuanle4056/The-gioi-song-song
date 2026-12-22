@@ -444,7 +444,7 @@ public class Story {
         { "Cảnh sát|Chúng tôi đang giữ trật tự quanh đây. Cứ yên tâm rèn luyện." },
         { "Đồng đội|Tuấn... cố lên... Hãy thắng hắn..." },
         { "Dân làng|Làng ta yên bình nhờ có cậu và Trưởng thôn. Cậu cứ nghỉ ngơi ở nhà khi mệt nhé." },
-        { "Hiệu trưởng|Em cứ rèn luyện ở làng đi. Khi đạt Lv35 thì quay lại báo cáo với thầy nhé." }
+        { "Hiệu trưởng|Đừng nản nhé Tuấn. Mỗi trận đấu đều làm em mạnh hơn.", "Hiệu trưởng|Cứ bình tĩnh rèn luyện, thầy luôn tin em." }
     };
 
     /** NPC: {bản đồ, x, y, loại, stMin, stMax, kịch bản}
