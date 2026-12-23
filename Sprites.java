@@ -109,7 +109,7 @@ public class Sprites {
     }
 
     /** Viền tối 1px và viền sáng phía trên để hình nổi, rõ nét. */
-    private static int[] sharp(int[] p, int w, int h) {
+    static int[] sharp(int[] p, int w, int h) {
         int[] o = new int[p.length];
         for (int i = 0; i < p.length; i++) {
             int x = i % w, y = i / w;

@@ -1,7 +1,8 @@
-MIDlet-Name: RPG Phieu Luu
+MIDlet-Name: Thế giới song song
+MIDlet-Icon: /icon.png
 MIDlet-Version: 0.1.0
 MIDlet-Vendor: Dev
-MIDlet-1: RPG Phieu Luu,,Main
+MIDlet-1: Thế giới song song,/icon.png,Main
 MIDlet-Jar-URL: RPG.jar
 MIDlet-Jar-Size: @SIZE@
 MicroEdition-Profile: MIDP-2.0

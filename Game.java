@@ -14,7 +14,7 @@ import javax.microedition.rms.RecordStore;
  */
 public class Game extends GameCanvas implements Runnable {
     private static final int TITLE = 0, MAP = 1, BATTLE = 2, LIST = 3, OVER = 4, CUT = 5, END = 6, MINI = 7;
-    private static final int L_PICK = 12, L_GAMES = 13;
+    private static final int L_PICK = 12, L_GAMES = 13, L_HELP = 14;
     private int pick, arLv = 5;
     private int[] heroFloor = new int[6];
     private MiniGame mini;
@@ -902,8 +902,7 @@ public class Game extends GameCanvas implements Runnable {
             case L_TITLE:
                 add("Chơi tiếp", hasSave, 0);
                 add("Chơi mới", true, 1);
-                add("Map", hasSave, 2);
-                add("Cửa hàng", hasSave, 3);
+                add("Hướng dẫn", true, 6);
                 add("Cài đặt", true, 4);
                 add("Thoát", true, 5);
                 break;
@@ -994,6 +993,12 @@ public class Game extends GameCanvas implements Runnable {
                     add(roster[i].name + " Lv" + roster[i].lv + (arg == 2 ? " - tầng " + (floorOf(i) + 1) : ""), true, i);
                 }
                 break;
+            case L_HELP:
+                lTitle = "Hướng dẫn";
+                String[] help = {"Di chuyển: D-pad / 2468 / WASD", "Chọn, nói chuyện: OK / 5 / E",
+                    "Quay lại: Back / # / Q", "Dấu ! : có nhiệm vụ mới", "Dấu ? : đến nhận thưởng"};
+                for (int i = 0; i < help.length; i++) add(help[i], true, i);
+                break;
             case L_GAMES:
                 lTitle = "Khu vui chơi";
                 for (int i = 0; i < 4; i++) add(MiniGame.NAME[i], true, i);
@@ -1051,6 +1056,10 @@ public class Game extends GameCanvas implements Runnable {
         int id = lId[lSel];
         switch (lType) {
             case L_TITLE:
+                if (id == 6) {
+                    openChild(L_HELP, 0);
+                    break;
+                }
                 if (id == 0) {
                     loadGame();
                 } else if (id == 1) {
@@ -2525,28 +2534,22 @@ public class Game extends GameCanvas implements Runnable {
     private void drawList(Graphics g) {
         int fh = font.getHeight();
         if (state == TITLE) {
-            g.setColor(0x101830);
-            g.fillRect(0, 0, w, h);
-            g.setColor(0x223366);
-            g.fillRect(0, h * 2 / 3, w, h - h * 2 / 3);
+            Title.draw(g, w, h, tick);
             g.setFont(big);
+            g.setColor(0x1A0A2A);
+            drawCenter(g, "THẾ GIỚI SONG SONG", 8);
             g.setColor(0xFFDD33);
-            drawCenter(g, "LỜI TIÊN TRI", h / 12);
+            drawCenter(g, "THẾ GIỚI SONG SONG", 6);
             g.setFont(font);
-            g.setColor(0xAAAAFF);
-            drawCenter(g, "Tuấn & Hoa", h / 12 + big.getHeight() + 2);
-            Image t1 = Sprites.personBig(0, 48, 72, false);
-            Image t2 = Sprites.personBig(1, 48, 72, false);
-            if (t1 != null) g.drawImage(t1, 14, h * 34 / 100, TL);
-            if (t2 != null) g.drawImage(t2, w - 62, h * 34 / 100, TL);
-            int y = h * 32 / 100;
+            int y = h * 34 / 100, bw = w * 36 / 100;
+            g.setColor(0x1A1030);
+            g.fillRect((w - bw) / 2, y - 6, bw, lN * (fh + 6) + 8);
+            g.setColor(0xC9A0FF);
+            g.drawRect((w - bw) / 2, y - 6, bw, lN * (fh + 6) + 8);
             for (int i = 0; i < lN; i++) {
                 g.setColor(!lOn[i] ? 0x666666 : (i == lSel ? 0xFFDD33 : 0xFFFFFF));
-                drawCenter(g, (i == lSel ? "> " : "  ") + lItems[i], y + i * (fh + 5));
+                drawCenter(g, (i == lSel ? "> " : "") + lItems[i], y + i * (fh + 6));
             }
-            g.setColor(0xAAAAAA);
-            drawCenter(g, "D-pad/2468/WASD: chọn   OK/5/E: xác nhận", h - 2 * fh - 6);
-            drawCenter(g, "Back/#/Q: quay lại", h - fh - 4);
             if (toastTime > 0) {
                 g.setColor(0xFFFF99);
                 drawCenter(g, fit(toastMsg, w - 10), h * 32 / 100 - fh - 4);
@@ -2711,19 +2714,18 @@ public class Game extends GameCanvas implements Runnable {
             int[] n = Story.NPC[i];
             int sx = n[1] * TS - camX, sy = n[2] * TS - camY;
             drawPerson(g, sx, sy, n[3], 1);
-            int sc = n[6];
-            if (sc <= -100 && sc > -200) {
-                int gv = -100 - sc;
-                String mk = giverHas(gv, 2) ? "?" : (giverHas(gv, 0) ? "!" : null);
-                if (mk != null) {
-                    g.setColor(0xFFDD33);
-                    g.drawString(mk, sx + TS / 2, sy - fh + 2, Graphics.TOP | Graphics.HCENTER);
-                }
-            }
         }
         Image hero = Sprites.person(0, pdir, walkT > WALK / 3 ? 1 + (stepN & 1) : 0);
         if (hero != null) g.drawImage(hero, hx - camX - 3, hy - camY - 17, TL);
         else drawChar(g, hx - camX, hy - camY, HBODY[0], HHAIR[0], pdir);
+
+        for (int i = 0; i < Story.NPC.length; i++) {
+            int[] n = Story.NPC[i];
+            if (!npcVisible(i) || n[6] > -100 || n[6] <= -200) continue;
+            int gv = -100 - n[6];
+            boolean done = giverHas(gv, 2);
+            if (done || giverHas(gv, 0)) drawMark(g, n[1] * TS - camX + 8, n[2] * TS - camY - 40 - ((tick / 250) & 1) * 3, done);
+        }
 
         g.setColor(0x000000);
         g.fillRect(0, 0, w, fh + 2);
@@ -3040,6 +3042,22 @@ public class Game extends GameCanvas implements Runnable {
         boolean turn = (bPhase == B_MENU || bPhase == B_SKILL || bPhase == B_TARGET) && bActor == i;
         if (turn) drawArrow(g, cx, infoTop - 10, 0xFFDD33);
         if (bPhase == B_TARGET && bTMode == 2 && bTarget == i) drawArrow(g, cx, infoTop - 10, 0x44DD66);
+    }
+
+    private void drawMark(Graphics g, int cx, int y, boolean done) {
+        g.setColor(0x000000);
+        g.fillArc(cx - 12, y - 2, 24, 24, 0, 360);
+        g.fillTriangle(cx - 6, y + 18, cx + 6, y + 18, cx, y + 26);
+        g.setColor(done ? 0x33DD55 : 0xFFD21F);
+        g.fillArc(cx - 10, y, 20, 20, 0, 360);
+        g.setColor(0x000000);
+        if (done) {
+            g.fillRect(cx - 5, y + 4, 10, 3);
+            g.fillRect(cx + 2, y + 6, 3, 5);
+            g.fillRect(cx - 2, y + 9, 5, 3);
+            g.fillRect(cx - 2, y + 11, 3, 2);
+        } else g.fillRect(cx - 2, y + 3, 4, 10);
+        g.fillRect(cx - 2, y + 15, 4, 3);
     }
 
     private void drawGate(Graphics g, int x, int y, int dest) {

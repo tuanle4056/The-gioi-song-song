@@ -55,10 +55,14 @@ public class MonsterArt {
     }
 
     public static int[] raster(int[][] s, int[] pal, int w, int h, int vh) {
+        return raster(s, pal, w, h, 48, vh);
+    }
+
+    public static int[] raster(int[][] s, int[] pal, int w, int h, int vw, int vh) {
         int[] px = new int[w * h];
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
-                int u = (x * 96 + 48) / w, v = (y * vh * 2 + vh) / h;   // toạ độ x2
+                int u = (x * vw * 2 + vw) / w, v = (y * vh * 2 + vh) / h;   // toạ độ x2
                 for (int i = 0; i < s.length; i++) {
                     int[] p = s[i];
                     int shade = 100;

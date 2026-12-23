@@ -109,6 +109,7 @@ javac -encoding UTF-8 -source 1.3 -target 1.1 -d build/stubs $S/*.java \
 jar cf build/stubs.jar -C build/stubs .
 javac -encoding UTF-8 -source 1.3 -target 1.1 -cp build/stubs.jar -d build/classes ./*.java \
   || javac -encoding UTF-8 -source 1.5 -target 1.5 -cp build/stubs.jar -d build/classes ./*.java
+cp icon.png build/classes/
 jar cfm build/in.jar MANIFEST.MF -C build/classes .
 
 # --- Preverify (bắt buộc với J2ME) bằng ProGuard ---
