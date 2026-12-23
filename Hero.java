@@ -55,12 +55,12 @@ public class Hero {
     public static Hero make(int kind) {
         Hero h;
         switch (kind) {
-            case 0: h = new Hero(0, "Tuấn", 90, 24, 6, 1, 16, 4, 4, 1); break;
-            case 1: h = new Hero(1, "Hoa", 84, 36, 5, 1, 12, 6, 3, 1); h.setLevel(2); break;
-            case 2: h = new Hero(2, "GVCN", 120, 42, 7, 3, 14, 6, 3, 1); h.setLevel(4); break;
-            case 3: h = new Hero(3, "H.Trưởng", 138, 36, 8, 4, 16, 5, 4, 1); h.setLevel(5); break;
+            case 0: h = new Hero(0, "Tuấn", 90, 24, 6, 1, 16, 4, 4, 1); h.setLevel(3); break;
+            case 1: h = new Hero(1, "Hoa", 84, 36, 5, 1, 12, 6, 3, 1); h.setLevel(3); break;
+            case 2: h = new Hero(2, "GVCN", 120, 42, 7, 3, 14, 6, 3, 1); h.setLevel(8); break;
+            case 3: h = new Hero(3, "H.Trưởng", 138, 36, 8, 4, 16, 5, 4, 1); h.setLevel(10); break;
             case 4: h = new Hero(4, "Bạn học", 108, 24, 8, 2, 14, 3, 4, 1); h.setLevel(3); break;
-            default: h = new Hero(5, "Cảnh sát", 132, 24, 9, 4, 15, 3, 4, 1); h.setLevel(5); break;
+            default: h = new Hero(5, "Cảnh sát", 132, 24, 9, 4, 15, 3, 4, 1); h.setLevel(10); break;
         }
         return h;
     }

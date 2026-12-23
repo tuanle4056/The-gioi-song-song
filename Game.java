@@ -631,7 +631,7 @@ public class Game extends GameCanvas implements Runnable {
             held = 0;
             return;
         }
-        int exp = mini.best * 15, g = mini.best * 5;
+        int exp = mini.best * 45, g = mini.best * 5;
         gold += g;
         roster[pick].addExp(exp);
         mini = null;
@@ -694,12 +694,16 @@ public class Game extends GameCanvas implements Runnable {
         } else {
             int g = 60 + jobI * 20, exp = 80 + tuan.lv * 15;
             gold += g;
-            tuan.addExp(exp);
+            shareExp(exp);
             jobS = 0;
             jobI = (jobI + 1) % Jobs.J.length;
             qCheck();
             toast("Thưởng +" + exp + " EXP, +" + g + " vàng");
         }
+    }
+
+    private void shareExp(int e) {
+        for (int i = 0; i < roster.length; i++) roster[i].addExp(i == 0 ? e : e * 8 / 10);
     }
 
     private void startTower() {
@@ -730,7 +734,7 @@ public class Game extends GameCanvas implements Runnable {
 
     private boolean qAvail(int i) {
         int[] q = Quests.Q[i];
-        if (qs[i] != 0 || tuan.lv < q[4] || st < q[5] || st > q[6]) return false;
+        if (qs[i] != 0 || st < q[5] || st > q[6]) return false;
         if (i == 15 && qs[14] != 3) return false;
         if (i == 14) {
             for (int k = 0; k < Quests.N; k++) {
@@ -821,7 +825,7 @@ public class Game extends GameCanvas implements Runnable {
         if (q[9] > 0) gear[q[9]]++;
         if (q[10] > 0) frag[q[10]] += q[11];
         potions += q[12];
-        if (q[8] > 0) tuan.addExp(q[8]);
+        if (q[8] > 0) shareExp(q[8]);
         qCheck();
         toast("Hoàn thành: " + Quests.TITLE[i]);
     }
@@ -1173,7 +1177,7 @@ public class Game extends GameCanvas implements Runnable {
                     "|Nhiệm vụ cuối: đến Hang yêu vương tiêu diệt Yêu Vương."});
             } else if (qs[16] == 0 || qp[16] == 0) {
                 for (int i = 0; i < 14; i++) qp[i] = 0;
-                qp[16] = tuan.lv + 15;
+                qp[16] = tuan.lv + 5;
                 qs[16] = 1;
                 say(new String[] {tl + "Muốn qua cổng Hang, cháu phải đạt Lv" + qp[16] + ".",
                     "Tuấn|Cháu đồng ý ạ.",
@@ -1474,6 +1478,7 @@ public class Game extends GameCanvas implements Runnable {
                 // save cũ chưa có tiến trình tháp riêng
             }
             tuan = roster[0];
+            if (qs[16] == 1) qp[16] = Math.min(qp[16], tuan.lv + 5);
             love = false;
             lastLost = false;
             nextTeam = null;
@@ -2316,18 +2321,15 @@ public class Game extends GameCanvas implements Runnable {
             gd += foes[i].gold;
         }
         gold += gd;
-        // chia đều EXP cho người tham chiến; trận thường (Tuấn là chính) chỉ Tuấn nhận, cấp người khác giữ nguyên
-        int cnt = 0;
-        for (int i = 0; i < bt.length; i++) if (bExplicit || bt[i] == tuan) cnt++;
-        int share = cnt > 0 ? ex / cnt : 0;
-        if (ex > 0 && share < 1) share = 1;
         String m = "THẮNG!";
-        if (share > 0) m += "\nMỗi người +" + share + " EXP";
+        if (ex > 0) m += "\nTuấn +" + ex + " EXP, đồng đội +" + ex * 8 / 10;
         if (gd > 0) m += "\n+" + gd + " vàng";
-        for (int i = 0; i < bt.length && share > 0; i++) {
-            Hero r = bt[i];
-            if (!(bExplicit || r == tuan)) continue;
-            int amt = (coopX2 && r != tuan) ? share * 2 : share;
+        for (int i = 0; i < roster.length && ex > 0; i++) {
+            Hero r = roster[i];
+            int amt = r == tuan ? ex : ex * 8 / 10;
+            if (coopX2 && r != tuan) {
+                for (int k = 0; k < bt.length; k++) if (bt[k] == r) amt = ex * 16 / 10;
+            }
             int sc = r.skillCount();
             if (r.addExp(amt) > 0) {
                 m += "\n" + r.name + " lên cấp " + r.lv + "!";
@@ -2409,7 +2411,6 @@ public class Game extends GameCanvas implements Runnable {
     }
 
     private void revive() {
-        gold /= 2;
         love = false;
         battleNext = -1;
         battleEntity = -1;
@@ -2428,7 +2429,7 @@ public class Game extends GameCanvas implements Runnable {
         else if (st <= 10) warp(5, 2, 6);
         else warp(0, 5, 6);
         state = MAP;
-        toast("Bạn tỉnh lại, mất nửa số vàng.");
+        toast("Bạn tỉnh lại.");
     }
 
     // ================================================================ vẽ
@@ -2659,10 +2660,12 @@ public class Game extends GameCanvas implements Runnable {
             if (!eon[i]) continue;
             int sx = ex[i] * TS - camX, sy = ey[i] * TS - camY;
             int col = Monster.colorOf(map.id, eidx[i]);
-            Image mi = Sprites.monster(Monster.nameOf(map.id, eidx[i]), col, 18);
+            Image mi = Sprites.monster(Monster.nameOf(map.id, eidx[i]), col, 24);
             int hop = ((tick / 300) + i) & 1;
             if (mi != null) {
-                g.drawImage(mi, sx - 1, sy - 2 - hop, TL);
+                g.setColor(shadeColor(map.cFloor, -45));
+                g.fillArc(sx - 1, sy + 11, 18, 6, 0, 360);
+                g.drawImage(mi, sx - 4, sy - 9 - hop, TL);
             } else {
                 g.setColor(col);
                 g.fillArc(sx + 1, sy + 2, 14, 13, 0, 360);
@@ -2720,45 +2723,67 @@ public class Game extends GameCanvas implements Runnable {
     private void drawTile(Graphics g, int tile, int sx, int sy, int tx, int ty) {
         int baseColor = (map.base == WorldMap.FLOOR) ? map.cFloor : map.cGrass;
         switch (tile) {
-            case WorldMap.FLOOR:
-                g.setColor(map.cFloor);
+            case WorldMap.FLOOR: {
+                // phiến đá so le, có cạnh sáng/tối và vết nứt
+                g.setColor(shadeColor(map.cFloor, ((tx * 3 + ty * 5) & 3) * 4 - 6));
                 g.fillRect(sx, sy, TS, TS);
+                int cut = (ty & 1) == 0 ? 0 : 8;
+                g.setColor(shadeColor(map.cFloor, -30));
+                g.drawLine(sx, sy + 15, sx + 15, sy + 15);
+                g.drawLine(sx + cut, sy, sx + cut, sy + 15);
+                g.setColor(shadeColor(map.cFloor, 24));
+                g.drawLine(sx + 1, sy, sx + 14, sy);
                 if (((tx * 11 + ty * 7) & 7) == 0) {
-                    g.setColor(shadeColor(map.cFloor, -18));
-                    g.fillRect(sx + 3, sy + 10, 3, 2);
-                    g.fillRect(sx + 10, sy + 4, 2, 2);
-                } else if (((tx * 5 + ty * 13) & 15) == 1) {
-                    g.setColor(shadeColor(map.cFloor, 20));
-                    g.fillRect(sx + 7, sy + 7, 2, 1);
+                    g.setColor(shadeColor(map.cFloor, -40));
+                    g.drawLine(sx + 4, sy + 5, sx + 8, sy + 9);
+                    g.drawLine(sx + 8, sy + 9, sx + 12, sy + 8);
+                    g.fillRect(sx + 11, sy + 3, 2, 2);
                 }
                 break;
-            case WorldMap.GRASS:
-                g.setColor(map.cGrass);
+            }
+            case WorldMap.GRASS: {
+                g.setColor(shadeColor(map.cGrass, ((tx * 7 + ty * 3) & 3) * 3 - 4));
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(map.cGrass - 0x101010);
-                if (((tx * 7 + ty * 13) & 3) == 0) {
-                    g.drawLine(sx + 3, sy + 10, sx + 3, sy + 7);
-                    g.drawLine(sx + 11, sy + 5, sx + 11, sy + 2);
-                } else if (((tx * 5 + ty * 3) & 3) == 1) {
-                    g.drawLine(sx + 7, sy + 12, sx + 7, sy + 9);
+                int h = tx * 7 + ty * 13;
+                for (int k = 0; k < 3; k++) {
+                    int gx = sx + 2 + ((h + k * 5) % 11), gy = sy + 5 + ((h * 3 + k * 7) % 10);
+                    g.setColor(shadeColor(map.cGrass, -28));
+                    g.drawLine(gx, gy, gx - 2, gy - 3);
+                    g.setColor(shadeColor(map.cGrass, 30));
+                    g.drawLine(gx, gy, gx + 1, gy - 4);
+                }
+                if ((h & 15) == 5) {
+                    g.setColor(0xFFFFFF);
+                    g.fillRect(sx + 9, sy + 6, 3, 3);
+                    g.setColor(0xFFCC22);
+                    g.fillRect(sx + 10, sy + 7, 1, 1);
                 }
                 break;
+            }
             case WorldMap.WALL:
-                g.setColor(map.cBlock);
+                g.setColor(shadeColor(map.cBlock, -30));
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(shadeColor(map.cBlock, 28));
-                g.drawLine(sx, sy, sx + TS - 1, sy);
-                g.drawLine(sx, sy + 7, sx + TS - 1, sy + 7);
-                g.drawLine(sx + 7, sy, sx + 7, sy + 7);
-                g.drawLine(sx + 2, sy + 8, sx + 2, sy + 15);
+                for (int r = 0; r < 4; r++) {
+                    for (int bx = (r & 1) == 0 ? 0 : -4; bx < TS; bx += 8) {
+                        int x0 = Math.max(0, bx), bw = Math.min(TS, bx + 7) - x0;
+                        g.setColor(map.cBlock);
+                        g.fillRect(sx + x0, sy + r * 4, bw, 3);
+                        g.setColor(shadeColor(map.cBlock, 30));
+                        g.drawLine(sx + x0, sy + r * 4, sx + x0 + bw - 1, sy + r * 4);
+                    }
+                }
                 break;
-            case WorldMap.WATER:
-                g.setColor(map.cBlock);
+            case WorldMap.WATER: {
+                g.setColor(shadeColor(map.cBlock, ((tx + ty) & 1) * 5));
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(map.cBlock + 0x203040);
-                g.drawLine(sx + 2, sy + 6, sx + 7, sy + 6);
-                g.drawLine(sx + 9, sy + 11, sx + 14, sy + 11);
+                int m = (tick / 250 + tx * 3 + ty * 5) & 7;
+                g.setColor(shadeColor(map.cBlock, 40));
+                g.drawLine(sx + m, sy + 4, sx + m + 4, sy + 4);
+                g.drawLine(sx + 8 - m, sy + 11, sx + 13 - m, sy + 11);
+                g.setColor(shadeColor(map.cBlock, 80));
+                g.drawLine(sx + m + 1, sy + 3, sx + m + 2, sy + 3);
                 break;
+            }
             case WorldMap.TREE:
                 g.setColor(baseColor);
                 g.fillRect(sx, sy, TS, TS);
@@ -3200,7 +3225,7 @@ public class Game extends GameCanvas implements Runnable {
         drawCenter(g, "ĐỘI ĐÃ GỤC NGÃ", h / 3);
         g.setFont(font);
         g.setColor(0xFFFFFF);
-        drawCenter(g, "Mất nửa số vàng.", h / 2);
+        drawCenter(g, "Không nhận được thưởng.", h / 2);
         drawCenter(g, "Nhấn OK để tỉnh lại", h / 2 + fh + 4);
     }
 

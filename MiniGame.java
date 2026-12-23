@@ -20,7 +20,7 @@ public class MiniGame {
         if (type == 0) spawn();
         else if (type == 1) deal();
         else if (type == 2) next();
-        else speed = 60;
+        else speed = 45;
     }
 
     public void update(int pr, int dt) {
@@ -38,7 +38,7 @@ public class MiniGame {
             pos = (pos + dt * speed / 1000) % 200;
             if ((pr & OK) != 0) {
                 int x = pos < 100 ? pos : 200 - pos;
-                if (x >= 40 && x <= 60) { hit(); speed += 8; }
+                if (x >= 30 && x <= 70) { hit(); speed += 4; }
                 else over = true;
             }
         }
@@ -52,7 +52,7 @@ public class MiniGame {
     private void next() {
         want = U.rnd(4);
         t = 0;
-        limit = Math.max(600, 2500 - streak * 100);
+        limit = Math.max(1200, 3500 - streak * 60);
     }
 
     private boolean fits(int p, int x, int y) {
@@ -83,7 +83,7 @@ public class MiniGame {
             while (fits(piece, bx, by + 1)) by++;
             t = 10000;
         }
-        if ((pr & DOWN) == 0 && t < Math.max(150, 700 - best * 25)) return;
+        if ((pr & DOWN) == 0 && t < Math.max(300, 1000 - best * 20)) return;
         t = 0;
         if (fits(piece, bx, by + 1)) { by++; return; }
         for (int i = 0; i < 16; i++) if ((piece & (1 << i)) != 0) board[by + i / 4][bx + i % 4] = 1;
@@ -110,7 +110,7 @@ public class MiniGame {
         }
         cur = 0;
         first = second = -1;
-        limit = 45000 - Math.min(level, 5) * 3000;
+        limit = 60000 - Math.min(level, 5) * 3000;
         t = 0;
     }
 
@@ -179,7 +179,7 @@ public class MiniGame {
             g.drawString("OK khi vạch ở vùng xanh", 10, h / 2 - 30, tl);
             g.drawRect(10, h / 2, bw, 14);
             g.setColor(0x33CC55);
-            g.fillRect(10 + bw * 40 / 100, h / 2 + 1, bw / 5, 13);
+            g.fillRect(10 + bw * 30 / 100, h / 2 + 1, bw * 2 / 5, 13);
             g.setColor(0xFFFFFF);
             g.fillRect(10 + bw * x / 100, h / 2 - 4, 3, 22);
         }

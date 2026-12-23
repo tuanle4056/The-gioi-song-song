@@ -163,7 +163,6 @@ public class Story {
         // 9 - TỔNG TẤN CÔNG: cặp Hiệu trưởng + GVCN (trận 1)
         {
             "@qdone:15",
-            "Tuấn|Thưa thầy, em đã rèn luyện đến Lv35 rồi ạ.",
             "Hiệu trưởng|Tốt lắm, Tuấn. Thầy rất mừng khi thấy em tiến bộ như vậy...",
             "|Bỗng tiếng chuông báo động vang lên khắp sân trường. Bọn quái tổng tấn công!",
             "|Tất cả mọi người cùng chống trả. Mỗi cặp giữ một mũi trận.",
