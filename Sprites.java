@@ -26,6 +26,9 @@ public class Sprites {
     };
     private static final int[] STYLE = {0, 1, 0, 3, 0, 2, 0, 3, 0, 2, 0};
     private static final int[] LEGS = {0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0};
+    private static Image[][][] cache = new Image[11][4][3];
+    private static Hashtable table = new Hashtable();
+
     /** Người vẽ bằng hình khối trong khung 48x72, nét ở mọi cỡ. */
     private static int[] personPx(int p, int dir, int frame, int w, int h) {
         int[] c = PAL[p];
