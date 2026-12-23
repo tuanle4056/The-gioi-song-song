@@ -32,7 +32,7 @@ public class Sprites {
     /** Người vẽ bằng hình khối trong khung 48x72, nét ở mọi cỡ. */
     private static int[] personPx(int p, int dir, int frame, int w, int h) {
         int[] c = PAL[p];
-        int[] pal = {c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10]};
+        int[] pal = {c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11]};
         int st = STYLE[p], a = frame == 1 ? 3 : 0, b = frame == 2 ? 3 : 0;
         boolean side = dir >= 2, front = dir == 1;
         java.util.Vector v = new java.util.Vector();

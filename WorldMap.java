@@ -15,8 +15,8 @@ public class WorldMap {
     public static final String[] NAME = {"Đường phố", "Sân trường", "Bãi luyện tập", "Con đê", "Rừng rậm", "Hang Yêu Vương",
         "Làng quê", "Đồn cảnh sát", "Trạm y tế", "Siêu thị", "Nghĩa địa", "Đầm lầy", "Khu chợ", "Nhà máy bỏ hoang",
         "Hầm mỏ", "Bờ biển", "Núi tuyết"};
-    private static final int[] W = {24, 20, 28, 30, 32, 44, 56, 22, 22, 26, 28, 30, 28, 30, 32, 34, 32};
-    private static final int[] H = {12, 15, 18, 9, 24, 12, 30, 16, 16, 16, 20, 20, 18, 18, 20, 16, 22};
+    private static final int[] W = {24, 28, 28, 30, 32, 44, 56, 22, 22, 26, 28, 30, 28, 30, 32, 34, 32};
+    private static final int[] H = {12, 20, 18, 9, 24, 12, 30, 16, 16, 16, 20, 20, 18, 18, 20, 16, 22};
     private static final int[] BASE = {0, 0, 3, 0, 3, 3, 0, 0, 0, 0, 3, 3, 0, 0, 3, 0, 3};
     private static final int[] BLOCK = {2, 2, 2, 7, 2, 1, 2, 1, 1, 1, 2, 7, 1, 1, 1, 7, 2};
     private static final int[] DENS = {4, 4, 8, 0, 13, 9, 2, 10, 8, 12, 10, 12, 10, 14, 14, 6, 11};

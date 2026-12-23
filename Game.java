@@ -76,7 +76,8 @@ public class Game extends GameCanvas implements Runnable {
     private int px, py, pdir;
     private WorldMap[] maps = new WorldMap[WorldMap.N];
     private WorldMap map;
-    private int moveCd, walkT, stepN;
+    private int moveCd, walkT, stepN, mdx, mdy;
+    private static final int WALK = 150;
     private String toastMsg = "";
     private int toastTime;
 
@@ -238,6 +239,7 @@ public class Game extends GameCanvas implements Runnable {
         px = x;
         py = y;
         moveCd = 200;
+        walkT = 0;
         contactCd = 1500;
         spawnEntities();
     }
@@ -397,7 +399,7 @@ public class Game extends GameCanvas implements Runnable {
             else if ((hd & K_RIGHT) != 0) { dx = 1; pdir = 3; }
             if (dx != 0 || dy != 0) {
                 tryMove(dx, dy);
-                moveCd = 130;
+                moveCd = WALK;
             }
         }
         if (state == MAP) updateEntities(dt);
@@ -459,7 +461,9 @@ public class Game extends GameCanvas implements Runnable {
         if (map.blocked(nx, ny) || npcAt(nx, ny) >= 0) return;
         px = nx;
         py = ny;
-        walkT = 220;
+        walkT = WALK;
+        mdx = dx;
+        mdy = dy;
         stepN++;
         pickUp();
         int tile = map.t[ny][nx];
@@ -471,6 +475,7 @@ public class Game extends GameCanvas implements Runnable {
                     toast(why);
                     px -= dx;
                     py -= dy;
+                    walkT = 0;
                     return;
                 }
                 if (pt[2] == 5 && st == 4) {
@@ -2604,8 +2609,10 @@ public class Game extends GameCanvas implements Runnable {
 
     private void drawMap(Graphics g) {
         int mw = map.w * TS, mh = map.h * TS;
-        int camX = (mw <= w) ? -(w - mw) / 2 : clamp(px * TS + TS / 2 - w / 2, 0, mw - w);
-        int camY = (mh <= h) ? -(h - mh) / 2 : clamp(py * TS + TS / 2 - h / 2, 0, mh - h);
+        int wk = walkT > 0 ? walkT : 0;
+        int hx = px * TS - mdx * TS * wk / WALK, hy = py * TS - mdy * TS * wk / WALK;
+        int camX = (mw <= w) ? -(w - mw) / 2 : clamp(hx + TS / 2 - w / 2, 0, mw - w);
+        int camY = (mh <= h) ? -(h - mh) / 2 : clamp(hy + TS / 2 - h / 2, 0, mh - h);
         g.setColor(0x000000);
         g.fillRect(0, 0, w, h);
         int fh = font.getHeight();
@@ -2627,6 +2634,20 @@ public class Game extends GameCanvas implements Runnable {
         }
         Decor.scenery(g, map.id, map.w, map.h, camX, camY);
         Decor.draw(g, map.id, map.name, WorldMap.returnRow(map.id), camX, camY, font);
+        for (int ty = y0; ty <= Math.min(map.h - 1, y1 + 2); ty++) {
+            for (int tx = Math.max(0, x0 - 1); tx <= Math.min(map.w - 1, x1 + 1); tx++) {
+                int tl = map.t[ty][tx], ox = tx * TS - camX, oy = ty * TS - camY;
+                if (tl == WorldMap.TOWER) Decor.item(g, 21, ox - 8, oy - 28);
+                else if (tl == WorldMap.ARENA) Decor.item(g, 22, ox - 12, oy - 16);
+                else if (tl == WorldMap.BOARD) Decor.item(g, 23, ox - 8, oy - 16);
+                else if (tl == WorldMap.PLAY) Decor.item(g, 24, ox - 8, oy - 16);
+                else if (tl == WorldMap.PORTAL) {
+                    int[] pt = map.portalAt(tx, ty);
+                    int gx = clamp(tx * TS - 10, 0, map.w * TS - 36) - camX;
+                    drawGate(g, gx, oy - 24, pt == null ? 0 : pt[2]);
+                }
+            }
+        }
         // nhãn cổng và chế độ chơi trong làng
         if (map.id == WorldMap.VILLAGE) {
             for (int i = 0; i < WorldMap.GATE_MAP.length; i++) {
@@ -2637,7 +2658,7 @@ public class Game extends GameCanvas implements Runnable {
                 g.setColor(0x000000);
                 g.drawRect(sx + 3, sy + 3, 9, 9);
                 String nm = WorldMap.NAME[WorldMap.GATE_MAP[i]];
-                int ty = WorldMap.GATE_Y[i] < 15 ? sy + TS + 1 : sy - fh - 1;
+                int ty = WorldMap.GATE_Y[i] < 15 ? sy + TS + 1 : sy - fh - 26;
                 g.setColor(0x000000);
                 g.drawString(nm, sx + TS / 2 + 1, ty + 1, Graphics.TOP | Graphics.HCENTER);
                 g.setColor(0xFFFFFF);
@@ -2700,9 +2721,9 @@ public class Game extends GameCanvas implements Runnable {
                 }
             }
         }
-        Image hero = Sprites.person(0, pdir, walkT > 0 ? 1 + (stepN & 1) : 0);
-        if (hero != null) g.drawImage(hero, px * TS - camX - 3, py * TS - camY - 17, TL);
-        else drawChar(g, px * TS - camX, py * TS - camY, HBODY[0], HHAIR[0], pdir);
+        Image hero = Sprites.person(0, pdir, walkT > WALK / 3 ? 1 + (stepN & 1) : 0);
+        if (hero != null) g.drawImage(hero, hx - camX - 3, hy - camY - 17, TL);
+        else drawChar(g, hx - camX, hy - camY, HBODY[0], HHAIR[0], pdir);
 
         g.setColor(0x000000);
         g.fillRect(0, 0, w, fh + 2);
@@ -2799,10 +2820,8 @@ public class Game extends GameCanvas implements Runnable {
                 g.fillRect(sx, sy, TS, TS);
                 break;
             case WorldMap.PORTAL:
-                g.setColor(0x000000);
+                g.setColor(baseColor);
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(((tick / 300) & 1) == 0 ? 0xFFDD33 : 0xFF9900);
-                g.fillRect(sx + 2, sy + 2, TS - 4, TS - 4);
                 break;
             case WorldMap.INN:
                 g.setColor(baseColor);
@@ -2815,41 +2834,18 @@ public class Game extends GameCanvas implements Runnable {
             case WorldMap.TOWER:
                 g.setColor(baseColor);
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(0x888899);
-                g.fillRect(sx + 4, sy + 2, 8, 13);
-                g.setColor(0x444455);
-                g.fillRect(sx + 6, sy + 9, 4, 6);
-                g.setColor(0xCC3333);
-                g.fillRect(sx + 7, sy, 4, 3);
                 break;
             case WorldMap.PLAY:
                 g.setColor(baseColor);
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(0xDD44AA);
-                g.fillRect(sx + 2, sy + 4, 12, 10);
-                g.setColor(0xFFEE44);
-                g.fillRect(sx + 4, sy + 1, 8, 3);
-                g.fillRect(sx + 6, sy + 8, 4, 6);
                 break;
             case WorldMap.BOARD:
                 g.setColor(baseColor);
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(0x664422);
-                g.fillRect(sx + 3, sy + 9, 2, 7);
-                g.fillRect(sx + 11, sy + 9, 2, 7);
-                g.setColor(0xC89050);
-                g.fillRect(sx + 1, sy + 2, 14, 9);
-                g.setColor(0xFFFFFF);
-                g.fillRect(sx + 3, sy + 4, 5, 5);
-                g.fillRect(sx + 9, sy + 4, 4, 3);
                 break;
             case WorldMap.ARENA:
                 g.setColor(baseColor);
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(0xAA7744);
-                g.fillArc(sx + 1, sy + 2, 14, 13, 0, 360);
-                g.setColor(0xDDBB88);
-                g.fillArc(sx + 4, sy + 5, 8, 7, 0, 360);
                 break;
         }
     }
@@ -3046,30 +3042,85 @@ public class Game extends GameCanvas implements Runnable {
         if (bPhase == B_TARGET && bTMode == 2 && bTarget == i) drawArrow(g, cx, infoTop - 10, 0x44DD66);
     }
 
+    private void drawGate(Graphics g, int x, int y, int dest) {
+        int[] col = {0xC0392B, 0x2E86C1, 0x27AE60, 0x8E44AD, 0xD68910, 0x16A085};
+        int c = col[dest % col.length];
+        g.setColor(0x1A1022);
+        g.fillRect(x + 7, y + 12, 22, 28);
+        g.setColor(((tick / 250) & 1) == 0 ? 0xFFE680 : 0xFFC940);
+        g.fillArc(x + 9, y + 16, 18, 18, 0, 360);
+        g.fillRect(x + 9, y + 25, 18, 15);
+        for (int i = 0; i < 2; i++) {
+            int cx = x + i * 28;
+            g.setColor(shadeColor(c, -40));
+            g.fillRect(cx, y + 8, 8, 32);
+            g.setColor(c);
+            g.fillRect(cx + 1, y + 9, 5, 30);
+            g.setColor(0xDDDDDD);
+            g.fillRect(cx - 1, y + 37, 10, 4);
+        }
+        g.setColor(shadeColor(c, -50));
+        g.fillRect(x - 3, y + 4, 42, 9);
+        g.setColor(c);
+        g.fillRect(x - 2, y + 5, 40, 6);
+        g.fillTriangle(x + 2, y + 5, x + 18, y - 7, x + 34, y + 5);
+        g.setColor(0xFFDD33);
+        g.fillArc(x + 14, y - 3, 8, 8, 0, 360);
+        g.drawLine(x - 2, y + 11, x + 37, y + 11);
+    }
+
+    private void drawBackdrop(Graphics g, int sh, int ground) {
+        boolean cave = st >= 5 && st <= 10;
+        int id = map != null ? map.id : 0;
+        int land = cave ? 0x2A2030 : (map != null ? shadeColor(map.base == WorldMap.FLOOR ? map.cFloor : map.cGrass, -30) : 0x2F5A2F);
+        int sky = love ? 0x4A2A5A : (cave ? 0x120C1C : 0x14234A);
+        for (int i = 0; i < 8; i++) { // trời chuyển màu
+            g.setColor(shadeColor(sky, i * 9));
+            g.fillRect(0, ground * i / 8, w, ground / 8 + 1);
+        }
+        if (!cave) {
+            g.setColor(0xEEEECC);
+            g.fillArc(w * 48 / 100, 8, 18, 18, 0, 360);
+            g.setColor(0xCCCCAA);
+            g.fillArc(w * 48 / 100 + 4, 12, 5, 5, 0, 360);
+            g.setColor(0xFFFFFF);
+            for (int i = 0; i < 18; i++) g.fillRect((i * 71 + 23) % w, (i * 37 + 11) % Math.max(1, ground - 30), 1 + i % 5 / 4, 1);
+            g.setColor(shadeColor(sky, 40));
+            for (int i = 0; i < 3; i++) g.fillArc(i * w / 3 + 10, 26 + i * 9, 50, 11, 0, 360);
+        }
+        for (int layer = 0; layer < 2; layer++) { // hai lớp núi
+            g.setColor(shadeColor(land, (cave ? 8 : -35) + layer * 18));
+            for (int i = -1; i < 5; i++) {
+                int mx = i * w / 4 + layer * 30, top = ground - 44 + layer * 18 - (i & 1) * 12;
+                g.fillTriangle(mx - 20, ground, mx + w / 8, top, mx + w / 4 + 20, ground);
+            }
+        }
+        if (cave) { // thạch nhũ
+            g.setColor(0x3A2C48);
+            for (int i = 0; i < 12; i++) g.fillTriangle(i * w / 11 - 8, 0, i * w / 11, 14 + i * 13 % 22, i * w / 11 + 8, 0);
+        } else Decor.skyline(g, id, w, ground);
+        g.setColor(land);
+        g.fillRect(0, ground, w, sh - ground);
+        for (int y = ground, step = 5; y < sh; y += step, step += 3) { // vân đất theo phối cảnh
+            g.setColor(shadeColor(land, -16));
+            g.drawLine(0, y, w, y);
+            g.setColor(shadeColor(land, 18));
+            for (int x = (y * 7) % 37; x < w; x += 37) g.fillRect(x, y + 2, 4 + step / 5, 2);
+        }
+        g.setColor(shadeColor(land, -35));
+        for (int x = 4; x < w; x += 23) {
+            g.drawLine(x, sh - 1, x - 3, sh - 8);
+            g.drawLine(x, sh - 1, x + 1, sh - 11);
+            g.drawLine(x, sh - 1, x + 5, sh - 7);
+        }
+    }
+
     private void drawBattle(Graphics g) {
         int fh = font.getHeight();
         int ph = panelH();
         int sh = h - ph;
         int ground = sh * 55 / 100;
-        g.setColor(love ? 0x4A2A5A : 0x1B2A4A);
-        g.fillRect(0, 0, w, sh);
-        boolean cave = st >= 5 && st <= 10;
-        int land = cave ? 0x2A2030 : (map != null ? shadeColor(map.base == WorldMap.FLOOR ? map.cFloor : map.cGrass, -40) : 0x2F5A2F);
-        if (!cave) { // trăng và sao
-            g.setColor(0xEEEECC);
-            g.fillArc(w * 48 / 100, 10, 14, 14, 0, 360);
-            for (int i = 0; i < 9; i++) g.fillRect((i * 71 + 23) % w, (i * 37 + 11) % Math.max(1, ground - 20), 1, 1);
-        }
-        g.setColor(shadeColor(land, cave ? 14 : -12));
-        for (int i = -1; i < 4; i++) {
-            int mx = i * w / 3 + (i & 1) * 20;
-            g.fillTriangle(mx, ground, mx + w / 4, ground - 26 - (i & 1) * 14, mx + w / 2, ground);
-        }
-        g.setColor(land);
-        g.fillRect(0, ground, w, sh - ground);
-        g.setColor(shadeColor(land, 16));
-        g.drawLine(0, ground, w, ground);
-        for (int i = 0; i < 14; i++) g.fillRect((i * 53 + 17) % w, ground + 6 + (i * 29) % Math.max(1, sh - ground - 10), 3, 1);
+        drawBackdrop(g, sh, ground);
 
         // vẽ từ trên xuống dưới theo chân
         int nf = foes.length, nh = bt.length, tot = nf + nh;
