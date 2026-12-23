@@ -16,7 +16,15 @@ public class Decor {
         {0x2244AA,0,6,30,7, 0xEEEEEE,7,2,15,5, 0x66CCFF,9,3,11,3, 0xFF2222,11,0,4,2, 0x3366FF,15,0,4,2, 0x222222,3,12,6,4, 0x222222,21,12,6,4}, // 9 xe cảnh sát
         {0x8B6B45,4,6,9,10, 0xC9A878,3,4,11,3, 0x2E7D32,14,11,3,5},                              // 10 gốc cây
         {0xDD8833,1,1,30,3, 0xDD8833,1,8,30,3, 0x664422,1,0,2,16, 0x664422,29,0,2,16, 0xEE3333,5,4,5,4, 0x33AADD,13,4,5,4, 0xEEDD33,21,4,5,4}, // 11 kệ hàng
-        {0xFFFFFF,4,8,9,8, 0xFFFFFF,5,2,7,6, 0x222222,7,4,1,1, 0x222222,10,4,1,1, 0xFF8822,8,6,3,1, 0x333333,4,0,9,2} // 12 người tuyết
+        {0xFFFFFF,4,8,9,8, 0xFFFFFF,5,2,7,6, 0x222222,7,4,1,1, 0x222222,10,4,1,1, 0xFF8822,8,6,3,1, 0x333333,4,0,9,2}, // 12 người tuyết
+        {0xF2E2C0,3,16,42,26, 0xB03A2E,0,8,48,10, 0xD05040,6,2,36,7, 0x6B3F1B,19,26,10,16, 0x88CCFF,7,22,9,8, 0x88CCFF,32,22,9,8, 0x555555,36,0,5,7},
+        {0xE8EEF5,3,16,42,26, 0x2E5FA8,0,8,48,10, 0x4A80D0,6,2,36,7, 0x444455,19,26,10,16, 0xFFDD77,7,22,9,8, 0xFFDD77,32,22,9,8, 0xFFFFFF,14,11,20,4},
+        {0x6B4423,13,20,6,14, 0x11F6B2A,1,6,20,18, 0x11F6B2A,12,7,19,18, 0x12E8B3A,6,0,20,18, 0x157B64A,10,3,9,7, 0x1E33B3B,8,14,4,4, 0x1E33B3B,21,11,4,4},
+        {0x6B4423,7,28,4,8, 0x114532D,0,18,18,12, 0x11B6B3A,2,10,14,12, 0x1238A4A,4,3,10,11, 0x238A4A,8,0,2,4},
+        {0x444444,7,6,3,28, 0x333333,4,33,9,3, 0x1FFEE88,3,0,11,9, 0x1FFFFFF,6,2,4,4},
+        {0x12E7D32,0,4,14,12, 0x13E9D42,8,1,14,14, 0x12E7D32,16,5,12,11, 0x1FF77AA,5,6,3,3, 0x1FFEE55,14,4,3,3, 0x1FFFFFF,20,9,3,3},
+        {0xE0A020,0,4,28,18, 0xC0392B,28,10,14,12, 0x99DDFF,31,12,8,5, 0x8A6010,3,8,22,2, 0x1222222,4,19,9,9, 0x1222222,30,19,9,9, 0x1999999,7,22,3,3, 0x1999999,33,22,3,3},
+        {0x1666C75,0,6,26,15, 0x1868D97,5,2,16,13, 0x1AAB1BA,9,4,7,5, 0x1555A62,20,11,12,10}
     };
     // theo map: các bộ {kiểu, ô x, ô y}
     private static final int[][] MAP = {
@@ -27,6 +35,30 @@ public class Decor {
         {12,7,4, 10,11,6, 12,15,14}
     };
 
+    // kiểu cảnh vật rải quanh từng map
+    private static final int[][] THEME = {
+        {13,15,18,17}, {14,15,17,18,3}, {15,18,10,18}, {15,20,5,18}, {15,16,15,10,18}, {20,16,20,4},
+        {13,15,18,6,19,14,17}, {14,9,17,9,15}, {14,2,18,17,0}, {14,11,19,17,11}, {4,16,4,20,17},
+        {10,18,20,15,10}, {6,13,6,19,15}, {7,19,7,17,20}, {8,20,7,20,17}, {5,15,18,5,20}, {16,12,16,20}
+    };
+
+    public static void item(Graphics g, int kind, int ox, int oy) {
+        int[] a = ART[kind < ART.length ? kind : 12];
+        for (int k = 0; k < a.length; k += 5) {
+            g.setColor(a[k] & 0xFFFFFF);
+            if ((a[k] & 0x1000000) != 0) g.fillArc(ox + a[k + 1], oy + a[k + 2], a[k + 3], a[k + 4], 0, 360);
+            else g.fillRect(ox + a[k + 1], oy + a[k + 2], a[k + 3], a[k + 4]);
+        }
+    }
+
+    public static void scenery(Graphics g, int id, int w, int h, int camX, int camY) {
+        int[] t = THEME[id];
+        for (int k = 0, x = 5; x < w - 3; k++, x += 4) {
+            item(g, t[k % t.length], x * 16 - camX, -camY - 4);
+            item(g, t[(k + 2) % t.length], x * 16 + 24 - camX, (h - 3) * 16 - camY);
+        }
+    }
+
     public static int[] spots(int id) {
         return MAP[id];
     }
@@ -34,12 +66,7 @@ public class Decor {
     public static void draw(Graphics g, int id, String name, int row, int camX, int camY, Font f) {
         int[] m = MAP[id];
         for (int i = 0; i < m.length; i += 3) {
-            int[] a = ART[m[i]];
-            int ox = m[i + 1] * 16 - camX, oy = m[i + 2] * 16 - camY;
-            for (int k = 0; k < a.length; k += 5) {
-                g.setColor(a[k]);
-                g.fillRect(ox + a[k + 1], oy + a[k + 2], a[k + 3], a[k + 4]);
-            }
+            item(g, m[i], m[i + 1] * 16 - camX, m[i + 2] * 16 - camY);
         }
         int x = 24 - camX, y = (row - 2) * 16 - camY, bw = f.stringWidth(name) + 10;
         g.setColor(0x553311);

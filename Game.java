@@ -2616,6 +2616,16 @@ public class Game extends GameCanvas implements Runnable {
                 drawTile(g, map.t[ty][tx], tx * TS - camX, ty * TS - camY, tx, ty);
             }
         }
+        // cây và nhà vẽ sau nền để không bị ô bên cạnh che
+        for (int ty = y0; ty <= Math.min(map.h - 1, y1 + 2); ty++) {
+            for (int tx = Math.max(0, x0 - 1); tx <= Math.min(map.w - 1, x1 + 1); tx++) {
+                int tl = map.t[ty][tx], ox = tx * TS - camX, oy = ty * TS - camY;
+                if (tl == WorldMap.TREE) Decor.item(g, 15, ox - 8, oy - 20);
+                else if (tl == WorldMap.INN) Decor.item(g, 13, ox - 16, oy - 26);
+                else if (tl == WorldMap.SHOP) Decor.item(g, 14, ox - 16, oy - 26);
+            }
+        }
+        Decor.scenery(g, map.id, map.w, map.h, camX, camY);
         Decor.draw(g, map.id, map.name, WorldMap.returnRow(map.id), camX, camY, font);
         // nhãn cổng và chế độ chơi trong làng
         if (map.id == WorldMap.VILLAGE) {
@@ -2691,7 +2701,7 @@ public class Game extends GameCanvas implements Runnable {
             }
         }
         Image hero = Sprites.person(0, pdir, walkT > 0 ? 1 + (stepN & 1) : 0);
-        if (hero != null) g.drawImage(hero, px * TS - camX, py * TS - camY - 8, TL);
+        if (hero != null) g.drawImage(hero, px * TS - camX - 3, py * TS - camY - 17, TL);
         else drawChar(g, px * TS - camX, py * TS - camY, HBODY[0], HHAIR[0], pdir);
 
         g.setColor(0x000000);
@@ -2787,14 +2797,6 @@ public class Game extends GameCanvas implements Runnable {
             case WorldMap.TREE:
                 g.setColor(baseColor);
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(0x5A3A1A);
-                g.fillRect(sx + 6, sy + 10, 4, 6);
-                g.setColor(shadeColor(map.cBlock, -20));
-                g.fillArc(sx + 1, sy + 1, 14, 13, 0, 360);
-                g.setColor(map.cBlock);
-                g.fillArc(sx + 1, sy, 13, 12, 0, 360);
-                g.setColor(shadeColor(map.cBlock, 30));
-                g.fillArc(sx + 3, sy + 1, 7, 5, 0, 360);
                 break;
             case WorldMap.PORTAL:
                 g.setColor(0x000000);
@@ -2805,22 +2807,10 @@ public class Game extends GameCanvas implements Runnable {
             case WorldMap.INN:
                 g.setColor(baseColor);
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(0xCC3333);
-                g.fillRect(sx + 1, sy + 2, 14, 6);
-                g.setColor(0xEEDDBB);
-                g.fillRect(sx + 2, sy + 8, 12, 7);
-                g.setColor(0x663300);
-                g.fillRect(sx + 6, sy + 10, 4, 5);
                 break;
             case WorldMap.SHOP:
                 g.setColor(baseColor);
                 g.fillRect(sx, sy, TS, TS);
-                g.setColor(0x3366CC);
-                g.fillRect(sx + 1, sy + 2, 14, 6);
-                g.setColor(0xEEDDBB);
-                g.fillRect(sx + 2, sy + 8, 12, 7);
-                g.setColor(0xFFDD33);
-                g.fillRect(sx + 6, sy + 10, 4, 4);
                 break;
             case WorldMap.TOWER:
                 g.setColor(baseColor);
@@ -2900,7 +2890,7 @@ public class Game extends GameCanvas implements Runnable {
         }
         Image im = Sprites.person(NPCP[kind], 1, 0);
         if (im != null) {
-            g.drawImage(im, sx, sy - 8, TL);
+            g.drawImage(im, sx - 3, sy - 17, TL);
             return;
         }
         drawChar(g, sx, sy, BODY[kind], HAIR[kind], dir);
@@ -3027,8 +3017,8 @@ public class Game extends GameCanvas implements Runnable {
         slot(true, i, bt.length, o);
         int cx = o[0], base = o[1];
         int bob = hr.alive() ? (((tick / 450) + i + 1) & 1) : 0;
-        Image im = Sprites.personFight(hr.kind, 24, 36, !hr.alive());
-        if (im != null) g.drawImage(im, cx - 12, base - 36 - bob, TL);
+        Image im = Sprites.personFight(hr.kind, 32, 48, !hr.alive());
+        if (im != null) g.drawImage(im, cx - 16, base - 48 - bob, TL);
         else drawFighter(g, cx, base, HBODY[hr.kind], HHAIR[hr.kind], hr.alive());
         int bw = 60;
         int infoTop = base - HERO_H - (fh + 20) - 4;

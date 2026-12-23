@@ -11,19 +11,6 @@ import javax.microedition.lcdui.Image;
  * Ảnh tạo lười (khi cần) và nhớ lại; nếu thiếu bộ nhớ thì trả về null để game vẽ hình dự phòng.
  */
 public class Sprites {
-    private static final String ROLES = "hHsSewtupoab";
-    // thân trên [kiểu][hướng 0 sau/1 trước/2 ngang] : 17 hàng x 14 cột
-    private static final String[][][] UP = {
-        {{"...hhhhhhhh...", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "...hhhhhhhh...", ".tttttssttttt.", ".tttttttttttt.", ".tttttttttttt.", ".tttttuuttttt.", ".sstttuutttss.", "..ppppsspppp..", "..pppppppppp.."}, {"...hhhhhhhh...", "..hhHHhhHHhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhshhhhshh..", "..hssssssssh..", "..ssssssssss..", "..ssessssess..", "..ssessssess..", "...sssSSsss...", ".tttttssttttt.", ".tttttaattttt.", ".tttttaattttt.", ".tttttuuttttt.", ".sstttuutttss.", "..ppppsspppp..", "..pppppppppp.."}, {"....hhhhhh....", "...hhHHhhhh...", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhssh..", "..hhhhhsssss..", "..hhhhsssssss.", "..hhhhssssess.", "..hhhhssssess.", "...hhhsssssS..", "....ttttt.....", "....ttuutt....", "....ttuutt....", "....ttuutt....", "....ttsstt....", "....pppppp....", "....pppppp...."}},
-        {{"...hhhhhhhh...", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "...hhhhhhhh...", ".hhhhhhhhhhhh.", ".hhhhhhhhhhhh.", ".thhhhhhhhhht.", ".tthhhhhhhhtt.", ".stthhhhhhtts.", "..ppppsspppp..", "..pppppppppp.."}, {"...hhhhhhhh...", "..hhHHhhHHhh..", ".hhhhhhhhhhhh.", ".hhhhhhhhhhhh.", ".hhhshhhhshhh.", ".hhsssssssshh.", ".hssssssssssh.", ".hssessssessh.", ".hssessssessh.", ".h.sssSSsss.h.", ".hhtttttttthh.", ".hhtttaattthh.", ".hhtttaattthh.", ".httttsstttth.", ".sttttsstttts.", "..ppppsspppp..", "..pppppppppp.."}, {"....hhhhhh....", "...hhHHhhhh...", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhssh..", "..hhhhhsssss..", ".hhhhhsssssss.", ".hhhhhssssess.", ".hhhhhssssess.", ".hhhhhhsssssS.", ".hhhttttt.....", ".hhhttuutt....", ".hhhttuutt....", "..hhttuutt....", "..htttsstt....", "....pppppp....", "....pppppp...."}},
-        {{"..aaaaaaaaaa..", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "...hhhhhhhh...", ".tttttssttttt.", ".tttttttttttt.", ".tttttttttttt.", ".tttttuuttttt.", ".sstttuutttss.", "..ppppsspppp..", "..pppppppppp.."}, {"..aaaaaaaaaa..", ".aaaaaaaaaaaa.", ".aabaaaaaabaa.", ".aaaaaaaaaaaa.", ".aaaaaaaaaaaa.", "..hssssssssh..", "..ssssssssss..", "..ssessssess..", "..ssessssess..", "...sssSSsss...", ".tttttssttttt.", ".ttaattttaatt.", ".tttttaattttt.", ".tttttaattttt.", ".sstttuutttss.", "..ppppsspppp..", "..pppppppppp.."}, {"....aaaaaa....", "...aaaaaaaa...", "..aaaaabaaaaa.", "..aaaaaaaaaaaa", "..hhhhhhhhh...", "..hhhhhsssss..", "..hhhhsssssss.", "..hhhhssssess.", "..hhhhssssess.", "...hhhsssssS..", "....ttttt.....", "....ttuutt....", "....ttuutt....", "....ttuutt....", "....ttsstt....", "....pppppp....", "....pppppp...."}},
-        {{"...hhhhhhhh...", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "...hhhhhhhh...", ".tttttssttttt.", ".tttttttttttt.", ".tttttttttttt.", ".tttttuuttttt.", ".sstttuutttss.", "..ppppsspppp..", "..pppppppppp.."}, {"...hhhhhhhh...", "..hhHHhhHHhh..", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhshhhhshh..", "..hssssssssh..", "..ssssssssss..", "..ssessssess..", "..ssessssess..", "..sshhhhhhss..", ".tttttssttttt.", ".tttttaattttt.", ".tttttaattttt.", ".tttttuuttttt.", ".sstttuutttss.", "..ppppsspppp..", "..pppppppppp.."}, {"....hhhhhh....", "...hhHHhhhh...", "..hhhhhhhhhh..", "..hhhhhhhhhh..", "..hhhhhhhssh..", "..hhhhhsssss..", "..hhhhsssssss.", "..hhhhssssess.", "..hhhhssssess.", "...hhhshhhhS..", "....ttttt.....", "....ttuutt....", "....ttuutt....", "....ttuutt....", "....ttsstt....", "....pppppp....", "....pppppp...."}}
-    };
-    // chân [kiểu chân][hướng][khung] : 5 hàng
-    private static final String[][][][] LG = {
-        {{{"...ppp..ppp...", "...ppp..ppp...", "...ppp..ppp...", "...ooo..ooo...", "...ooo..ooo..."}, {"...ppp..ppp...", "...ppp..ppp...", "...ppp..ppp...", "...ppp..ooo...", "...ooo........"}, {"...ppp..ppp...", "...ppp..ppp...", "...ppp..ppp...", "...ooo..ppp...", "........ooo..."}}, {{"...ppp..ppp...", "...ppp..ppp...", "...ppp..ppp...", "...ooo..ooo...", "...ooo..ooo..."}, {"...ppp..ppp...", "...ppp..ppp...", "...ppp..ppp...", "...ppp..ooo...", "...ooo........"}, {"...ppp..ppp...", "...ppp..ppp...", "...ppp..ppp...", "...ooo..ppp...", "........ooo..."}}, {{"....pppp......", "....pppp......", "....pppp......", "....oooo......", "....ooooo....."}, {"....pppp......", "...ppp.ppp....", "..ppp...ppp...", "..ooo...ooo...", "..oo....ooo..."}, {"....pppp......", "...ppp.ppp....", "..ppp...ppp...", "..ooo...ooo...", "...oo...ooo..."}}},
-        {{{"..pppppppppp..", "..pppppppppp..", "....ss..ss....", "....ss..ss....", "....oo..oo...."}, {"..pppppppppp..", "..pppppppppp..", "....ss..ss....", "....ss..oo....", "....oo........"}, {"..pppppppppp..", "..pppppppppp..", "....ss..ss....", "....oo..ss....", "........oo...."}}, {{"..pppppppppp..", "..pppppppppp..", "....ss..ss....", "....ss..ss....", "....oo..oo...."}, {"..pppppppppp..", "..pppppppppp..", "....ss..ss....", "....ss..oo....", "....oo........"}, {"..pppppppppp..", "..pppppppppp..", "....ss..ss....", "....oo..ss....", "........oo...."}}, {{"...pppppppp...", "...pppppppp...", "....ssss......", "....ssss......", "....ooooo....."}, {"...pppppppp...", "...pppppppp...", "....ss.ss.....", "...ss...ss....", "...oo...ooo..."}, {"...pppppppp...", "...pppppppp...", "....ss.ss.....", "...ss...ss....", "...ooo..oo...."}}}
-    };
     private static final int[][] PAL = {
         {0x3A2A1A, 0x6A5038, 0xF2C9A0, 0xC9856A, 0x101018, 0xFFFFFF, 0x2F6FD0, 0x244F9A, 0x2E3350, 0x222222, 0xF0F0F0, 0xFFD23F},
         {0x2A1A1A, 0x5A3A3A, 0xF6D2B0, 0xD9917A, 0x101018, 0xFFFFFF, 0xF4F4F4, 0xC8C8D0, 0x2A3A7A, 0x5A3A2A, 0xE04060, 0xFFD23F},
@@ -39,39 +26,70 @@ public class Sprites {
     };
     private static final int[] STYLE = {0, 1, 0, 3, 0, 2, 0, 3, 0, 2, 0};
     private static final int[] LEGS = {0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0};
-    private static final String MROLES = "abcdepfgy.";
-
-    private static Image[][][] cache = new Image[11][4][3];
-    private static Hashtable table = new Hashtable();
-
-    // ------------------------------------------------------------ người
-
-    private static int[] personPx(int p, int dir, int frame) {
-        int view = dir == 0 ? 0 : (dir == 1 ? 1 : 2);
-        String[] up = UP[STYLE[p]][view];
-        String[] lg = LG[LEGS[p]][view][frame];
-        char[][] g = new char[24][16];
-        for (int y = 0; y < 24; y++) for (int x = 0; x < 16; x++) g[y][x] = '.';
-        for (int r = 0; r < 17; r++) for (int c = 0; c < 14; c++) g[r + 1][c + 1] = up[r].charAt(c);
-        for (int r = 0; r < 5; r++) for (int c = 0; c < 14; c++) g[r + 18][c + 1] = lg[r].charAt(c);
-        char[][] o = new char[24][16];
-        for (int y = 0; y < 24; y++) {
-            for (int x = 0; x < 16; x++) {
-                o[y][x] = g[y][x];
-                if (g[y][x] == '.') {
-                    if ((x > 0 && g[y][x - 1] != '.') || (x < 15 && g[y][x + 1] != '.')
-                            || (y > 0 && g[y - 1][x] != '.') || (y < 23 && g[y + 1][x] != '.')) o[y][x] = 'k';
-                }
-            }
+    /** Người vẽ bằng hình khối trong khung 48x72, nét ở mọi cỡ. */
+    private static int[] personPx(int p, int dir, int frame, int w, int h) {
+        int[] c = PAL[p];
+        int[] pal = {c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10]};
+        int st = STYLE[p], a = frame == 1 ? 3 : 0, b = frame == 2 ? 3 : 0;
+        boolean side = dir >= 2, front = dir == 1;
+        java.util.Vector v = new java.util.Vector();
+        if (st == 1) v.addElement(new int[] {0, 0, 24, 28, 17, 22});                 // tóc dài
+        // chân, giày
+        v.addElement(new int[] {2, 8, side ? 17 : 14, 52, 9, 15 - a});
+        v.addElement(new int[] {2, 8, 25, 52, 9, 15 - b});
+        v.addElement(new int[] {0, 9, side ? 19 : 18, 67 - a, 7, 4});
+        v.addElement(new int[] {0, 9, side ? 26 : 30, 67 - b, 7, 4});
+        // thân, tay
+        v.addElement(new int[] {0, 6, 24, 45, side ? 10 : 14, 13});
+        v.addElement(new int[] {2, 6, side ? 15 : 11, 45, side ? 18 : 26, 10});
+        v.addElement(new int[] {2, 7, side ? 15 : 13, 54, side ? 18 : 22, 3});
+        if (side) {
+            v.addElement(new int[] {0, 7, 27, 45, 4, 10});
+            v.addElement(new int[] {0, 2, 27, 55, 3, 3});
+        } else {
+            v.addElement(new int[] {0, 7, 9, 45, 4, 10});
+            v.addElement(new int[] {0, 7, 39, 45, 4, 10});
+            v.addElement(new int[] {0, 2, 9, 55, 3, 3});
+            v.addElement(new int[] {0, 2, 39, 55, 3, 3});
         }
-        int[] px = new int[16 * 24];
-        for (int y = 0; y < 24; y++) {
-            for (int x = 0; x < 16; x++) {
-                char ch = o[y][x];
-                int v = 0;
-                if (ch == 'k') v = 0xFF101018;
-                else if (ch != '.') v = 0xFF000000 | PAL[p][ROLES.indexOf(ch)];
-                px[y * 16 + (dir == 2 ? 15 - x : x)] = v;
+        if (front) {
+            v.addElement(new int[] {1, 5, 18, 34, 30, 34, 24, 43});
+            v.addElement(new int[] {1, 10, 22, 38, 26, 38, 24, 52});
+        }
+        // đầu, tóc
+        v.addElement(new int[] {0, 2, 24, 22, 15, 15});
+        if (dir == 0) v.addElement(new int[] {0, 0, 24, 21, 16, 16});
+        else {
+            v.addElement(new int[] {0, 0, side ? 27 : 24, 12, 16, 9});
+            v.addElement(new int[] {0, 0, side ? 35 : 10, 20, side ? 7 : 4, side ? 13 : 9});
+            if (!side) v.addElement(new int[] {0, 0, 38, 20, 4, 9});
+            v.addElement(new int[] {0, 1, 19, 8, 6, 3});
+            int ex = side ? 13 : 16;
+            v.addElement(new int[] {0, 5, ex, 25, 3, 4});
+            v.addElement(new int[] {0, 4, ex, 26, 2, 3});
+            v.addElement(new int[] {2, 5, ex - 1, 24, 1, 1});
+            if (front) {
+                v.addElement(new int[] {0, 5, 32, 25, 3, 4});
+                v.addElement(new int[] {0, 4, 32, 26, 2, 3});
+            }
+            v.addElement(new int[] {2, 3, side ? 12 : 21, 32, 6, 2});
+        }
+        if (st == 2) {                                                             // mũ
+            v.addElement(new int[] {0, 10, 24, 9, 15, 8});
+            v.addElement(new int[] {2, 10, side ? 5 : 9, 13, 30, 4});
+            v.addElement(new int[] {0, 11, side ? 16 : 24, 9, 3, 3});
+        }
+        if (st == 3 && dir != 0) v.addElement(new int[] {1, 1, side ? 11 : 17, 33, side ? 22 : 31, 33, side ? 15 : 24, 43}); // râu
+        int[][] sh = new int[v.size()][];
+        v.copyInto(sh);
+        int[] px = MonsterArt.raster(sh, pal, w, h, 72);
+        if (dir == 3) {
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w / 2; x++) {
+                    int i = y * w + x, j = y * w + w - 1 - x, t = px[i];
+                    px[i] = px[j];
+                    px[j] = t;
+                }
             }
         }
         return px;
@@ -115,7 +133,7 @@ public class Sprites {
     /** Người ở kích thước gốc 16x24. */
     public static Image person(int p, int dir, int frame) {
         try {
-            if (cache[p][dir][frame] == null) cache[p][dir][frame] = Image.createRGBImage(sharp(personPx(p, dir, frame), 16, 24), 16, 24, true);
+            if (cache[p][dir][frame] == null) cache[p][dir][frame] = Image.createRGBImage(sharp(personPx(p, dir, frame, 22, 33), 22, 33), 22, 33, true);
             return cache[p][dir][frame];
         } catch (Throwable e) {
             return null;
@@ -128,7 +146,7 @@ public class Sprites {
         try {
             Image im = (Image) table.get(key);
             if (im == null) {
-                int[] px = scale(personPx(p, 1, 0), 16, 24, w, h);
+                int[] px = personPx(p, 1, 0, w, h);
                 px = sharp(px, w, h);
                 if (gr) px = gray(px);
                 im = Image.createRGBImage(px, w, h, true);
@@ -147,7 +165,7 @@ public class Sprites {
         try {
             Image im = (Image) table.get(key);
             if (im == null) {
-                int[] px = scale(personPx(p, face, 0), 16, 24, w, h);
+                int[] px = personPx(p, face, 0, w, h);
                 px = sharp(px, w, h);
                 if (gr) px = gray(px);
                 im = Image.createRGBImage(px, w, h, true);

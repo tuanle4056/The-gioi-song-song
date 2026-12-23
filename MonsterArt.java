@@ -51,10 +51,14 @@ public class MonsterArt {
     public static int[] render(int art, int col, int size) {
         int[] pal = {col, tone(col, 58), tone(col, 145) | 0x202020, 0x14101C, 0xFFFFFF, 0xEE3333, 0xEEE3C0, 0xFFD633};
         int[] px = new int[size * size];
-        int[][] s = A[art];
-        for (int y = 0; y < size; y++) {
-            for (int x = 0; x < size; x++) {
-                int u = (x * 96 + 48) / size, v = (y * 96 + 48) / size;   // toạ độ x2
+        return raster(A[art], pal, size, size, 48);
+    }
+
+    public static int[] raster(int[][] s, int[] pal, int w, int h, int vh) {
+        int[] px = new int[w * h];
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int u = (x * 96 + 48) / w, v = (y * vh * 2 + vh) / h;   // toạ độ x2
                 for (int i = 0; i < s.length; i++) {
                     int[] p = s[i];
                     int shade = 100;
@@ -64,12 +68,14 @@ public class MonsterArt {
                         if (nx * nx + ny * ny > 10000) continue;
                         int light = -(nx + ny * 2);
                         if (p[4] > 4) shade = light > 110 ? 128 : (light < -150 ? 66 : (light < -70 ? 82 : 100));
+                    } else if (p[0] == 2) {
+                        if (u < p[2] * 2 || v < p[3] * 2 || u >= (p[2] + p[4]) * 2 || v >= (p[3] + p[5]) * 2) continue;
                     } else {
                         int a = side(u, v, p[2], p[3], p[4], p[5]), b = side(u, v, p[4], p[5], p[6], p[7]),
                                 c = side(u, v, p[6], p[7], p[2], p[3]);
                         if (!((a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0))) continue;
                     }
-                    px[y * size + x] = 0xFF000000 | (shade == 100 ? pal[p[1]] : tone(pal[p[1]], shade));
+                    px[y * w + x] = 0xFF000000 | (shade == 100 ? pal[p[1]] : tone(pal[p[1]], shade));
                 }
             }
         }
