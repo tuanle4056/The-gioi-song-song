@@ -301,7 +301,6 @@ public class Game extends GameCanvas implements Runnable {
     private void update(int dt) {
         tick = (tick + dt) % 1000000;
         Fx.update(dt);
-        Sound.update(dt);
         Sound.music(state == BATTLE ? (foes[0].boss > 0 ? 2 : 1) : (state == END ? 2 : 0));
         if (toastTime > 0) toastTime -= dt;
         for (int i = 0; i < MAXF; i++) if (fS[i] != null) fAge[i] += dt;
@@ -995,7 +994,8 @@ public class Game extends GameCanvas implements Runnable {
                 add("Tốc độ trận đánh: " + (speed == 0 ? "Chậm" : (speed == 1 ? "Vừa" : "Nhanh")), true, 0);
                 add("Tự lưu khi nghỉ ở nhà: " + (autosave ? "Bật" : "Tắt"), true, 1);
                 add("Xóa dữ liệu lưu", hasSave, 2);
-                add("Âm thanh: " + (Sound.on ? "Bật" : "Tắt"), true, 4);
+                add("Nhạc nền: " + (Sound.on ? "Bật" : "Tắt"), true, 4);
+                add("Tiếng động: " + (Sound.fx ? "Bật" : "Tắt"), true, 5);
                 add("Quay lại", true, 3);
                 break;
             case L_NPC:
@@ -1146,6 +1146,11 @@ public class Game extends GameCanvas implements Runnable {
             case L_SET:
                 if (id == 4) {
                     Sound.on = !Sound.on;
+                    refresh();
+                    break;
+                }
+                if (id == 5) {
+                    Sound.fx = !Sound.fx;
                     refresh();
                     break;
                 }
@@ -1404,7 +1409,8 @@ public class Game extends GameCanvas implements Runnable {
                 if (id == 0) return "Tốc độ hoạt cảnh trong trận đánh. Bấm OK để đổi.";
                 if (id == 1) return "Tự lưu game mỗi khi nghỉ ở nhà.";
                 if (id == 2) return "Xóa toàn bộ dữ liệu lưu (không thể hoàn tác).";
-                if (id == 4) return "Bật hoặc tắt nhạc nền và tiếng động.";
+                if (id == 4) return "Bật hoặc tắt nhạc nền.";
+                if (id == 5) return "Bật hoặc tắt tiếng đánh, lên cấp.";
                 return "";
             case L_NPC:
                 if (id >= 0) return Quests.DESC[id] + (qs[id] == 0 ? " Thưởng:" + qReward(id) : " Tiến độ: " + qProgress(id));

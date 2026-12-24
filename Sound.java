@@ -5,18 +5,40 @@ import javax.microedition.media.control.VolumeControl;
 public class Sound {
     public static boolean on = true;
     private static Player player;
-    private static int track = -1, pos, wait;
-    private static int[] seq;
+    private static int track = -1, pos;
+    private static volatile int[] seq;
     private static final String[] FILE = {"/town.mid", "/battle.mid", "/boss.mid"};
     // 0 trúng đòn, 1 hồi máu, 2 lên cấp, 3 thắng, 4 dùng chiêu, 5 qua cổng
     private static final int[][] SFX = {
         {48, 41}, {72, 76, 79}, {60, 64, 67, 72, 76, 79, 84}, {67, 67, 72, 76, 72, 79}, {55, 62, 69, 76}, {76, 69}
     };
 
+    public static boolean fx = true;
+    private static volatile int want = -1;
+    private static Thread worker;
+
+    // Luồng vẽ chỉ ghi yêu cầu; việc phát âm thanh chạy ở luồng riêng để không khựng hình.
     public static void music(int n) {
-        if (!on) n = -1;
-        if (n == track) return;
-        stop();
+        want = on ? n : -1;
+        if (worker == null) {
+            worker = new Thread() {
+                public void run() {
+                    while (true) {
+                        try {
+                            if (want != track) change(want);
+                            tone();
+                            Thread.sleep(45);
+                        } catch (Exception e) {
+                        }
+                    }
+                }
+            };
+            worker.start();
+        }
+    }
+
+    private static void change(int n) {
+        close();
         track = n;
         if (n < 0) return;
         try {
@@ -31,35 +53,36 @@ public class Sound {
         }
     }
 
-    public static void stop() {
+    private static void close() {
         try {
             if (player != null) player.close();
         } catch (Exception e) {
         }
         player = null;
-        track = -1;
+    }
+
+    public static void stop() {
+        want = -1;
+        seq = null;
     }
 
     public static void sfx(int id) {
-        if (!on) return;
-        seq = SFX[id];
+        if (!fx) return;
         pos = 0;
-        wait = 0;
+        seq = SFX[id];
     }
 
-    public static void update(int dt) {
-        if (seq == null) return;
-        wait -= dt;
-        if (wait > 0) return;
-        if (pos >= seq.length) {
+    private static void tone() {
+        int[] s = seq;
+        if (s == null) return;
+        if (pos >= s.length) {
             seq = null;
             return;
         }
         try {
-            Manager.playTone(seq[pos++], 90, 80);
+            Manager.playTone(s[pos++], 80, 80);
         } catch (Exception e) {
             seq = null;
         }
-        wait = 90;
     }
 }
