@@ -2312,6 +2312,14 @@ public class Game extends GameCanvas implements Runnable {
         bFoeIdx = 0;
         boolean rig = false;
         for (int i = 0; i < foes.length; i++) if (foes[i].rigged && foes[i].hp > 0) rig = true;
+        if (foes[0].boss == 6 && !love && tuanIn() && bRound >= 5) {
+            for (int i = 0; i < bt.length; i++) {
+                if (bt[i].alive()) floatHero(bt[i], "-" + bt[i].hp, 0xFF4040);
+                bt[i].hp = 0;
+            }
+            startLove();
+            return;
+        }
         if (rig && bRound >= RIG_ROUNDS) {
             for (int i = 0; i < bt.length; i++) {
                 if (bt[i].alive()) floatHero(bt[i], "-" + bt[i].hp, 0xFF4040);

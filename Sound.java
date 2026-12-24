@@ -37,28 +37,31 @@ public class Sound {
         }
     }
 
+    private static final Player[] cache = new Player[3];
+
     private static void change(int n) {
-        close();
+        try {
+            if (player != null) player.stop();
+        } catch (Exception e) {
+        }
+        player = null;
         track = n;
         if (n < 0) return;
         try {
-            player = Manager.createPlayer(Sound.class.getResourceAsStream(FILE[n]), "audio/midi");
-            player.realize();
-            player.setLoopCount(-1);
-            VolumeControl v = (VolumeControl) player.getControl("VolumeControl");
-            if (v != null) v.setLevel(55);
+            if (cache[n] == null) {
+                Player p = Manager.createPlayer(Sound.class.getResourceAsStream(FILE[n]), "audio/midi");
+                p.realize();
+                p.prefetch();
+                p.setLoopCount(-1);
+                VolumeControl v = (VolumeControl) p.getControl("VolumeControl");
+                if (v != null) v.setLevel(55);
+                cache[n] = p;
+            }
+            player = cache[n];
             player.start();
         } catch (Exception e) {
             player = null;
         }
-    }
-
-    private static void close() {
-        try {
-            if (player != null) player.close();
-        } catch (Exception e) {
-        }
-        player = null;
     }
 
     public static void stop() {
