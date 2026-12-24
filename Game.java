@@ -20,6 +20,9 @@ public class Game extends GameCanvas implements Runnable {
     private MiniGame mini;
     private int jobI, jobS, jobP;
     private boolean jobMini;
+    private int jolt;
+    private int skSeen = -1, skSince, endStep, endAt;
+    private Image boss;
     private static final int K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_OK = 16, K_MENU = 32, K_BACK = 64;
     private static final int TS = 16;
     // loại danh sách
@@ -90,9 +93,9 @@ public class Game extends GameCanvas implements Runnable {
     private int lType, lArg, lSel, lTop, lN;
     private int[] stT = new int[8], stA = new int[8];
     private int stN;
-    private String[] lItems = new String[48];
-    private boolean[] lOn = new boolean[48];
-    private int[] lId = new int[48];
+    private String[] lItems = new String[80];
+    private boolean[] lOn = new boolean[80];
+    private int[] lId = new int[80];
     private String lTitle = "";
     private boolean lFromTitle;
 
@@ -187,6 +190,7 @@ public class Game extends GameCanvas implements Runnable {
 
     protected void hideNotify() {
         held = 0;
+        Sound.stop();
     }
 
     private synchronized int takePressed() {
@@ -296,6 +300,9 @@ public class Game extends GameCanvas implements Runnable {
 
     private void update(int dt) {
         tick = (tick + dt) % 1000000;
+        Fx.update(dt);
+        Sound.update(dt);
+        Sound.music(state == BATTLE ? (foes[0].boss > 0 ? 2 : 1) : (state == END ? 2 : 0));
         if (toastTime > 0) toastTime -= dt;
         for (int i = 0; i < MAXF; i++) if (fS[i] != null) fAge[i] += dt;
         int pr = takePressed();
@@ -315,7 +322,17 @@ public class Game extends GameCanvas implements Runnable {
                 if ((pr & K_OK) != 0) revive();
                 break;
             case END:
-                if ((pr & K_OK) != 0) {
+                if (endStep == 1) {
+                    int el = (tick - endAt + 1000000) % 1000000;
+                    if (el > 8000 || (el > 4000 && (pr & K_OK) != 0)) {
+                        boss = null;
+                        hasSave = checkSave();
+                        openRoot(L_TITLE, 0);
+                    }
+                } else if ((pr & K_OK) != 0) {
+                    endStep = 1;
+                    endAt = tick;
+                } else if (endStep == 2) {
                     hasSave = checkSave();
                     openRoot(L_TITLE, 0);
                 }
@@ -636,7 +653,7 @@ public class Game extends GameCanvas implements Runnable {
             held = 0;
             return;
         }
-        int exp = mini.best * 45, g = mini.best * 5;
+        int exp = mini.best * 36, g = mini.best * 5;
         gold += g;
         roster[pick].addExp(exp);
         mini = null;
@@ -699,7 +716,7 @@ public class Game extends GameCanvas implements Runnable {
         } else {
             int g = 60 + jobI * 20, exp = 80 + tuan.lv * 15;
             gold += g;
-            shareExp(exp);
+            shareExp(exp * 9 / 10);
             jobS = 0;
             jobI = (jobI + 1) % Jobs.J.length;
             qCheck();
@@ -741,6 +758,7 @@ public class Game extends GameCanvas implements Runnable {
         int[] q = Quests.Q[i];
         if (qs[i] != 0 || st < q[5] || st > q[6]) return false;
         if (i == 15 && qs[14] != 3) return false;
+        if (i > 37 && qs[i - 1] != 3) return false;
         if (i == 14) {
             for (int k = 0; k < Quests.N; k++) {
                 if ((k < 14 || k > 16) && Quests.Q[k][5] <= 2 && Quests.Q[k][6] >= 2 && qs[k] != 3) return false;
@@ -754,7 +772,8 @@ public class Game extends GameCanvas implements Runnable {
         int t = q[1];
         if (i == 16) return "Lv" + tuan.lv + "/" + qp[16] + ", vùng " + mapsDone() + "/14";
         if (t == Quests.T_LEVEL) return "Lv" + tuan.lv + "/" + q[2];
-        if (t == Quests.T_TOWER) return "Tầng " + towerFloor + "/" + q[2];
+        if (i == 36) return "Lv" + tuan.lv + "/" + qp[36];
+        if (t == Quests.T_TOWER) return "Tầng " + bestFloor() + "/" + q[2];
         if (t == Quests.T_REPORT) return "chưa báo cáo";
         return qp[i] + "/" + q[3] + (t == Quests.T_KILL || t == Quests.T_KILLMAP ? " trận" : "");
     }
@@ -796,10 +815,21 @@ public class Game extends GameCanvas implements Runnable {
                 if (qp[16] > 0 && tuan.lv >= qp[16] && mapsDone() == 14) qs[16] = 2;
                 continue;
             }
+            if (i == 36) {
+                if (qp[36] == 0) qp[36] = tuan.lv + 2;
+                if (tuan.lv >= qp[36]) qs[36] = 2;
+                continue;
+            }
             if (q[1] == Quests.T_LEVEL && tuan.lv >= q[2]) qs[i] = 2;
-            else if (q[1] == Quests.T_TOWER && towerFloor >= q[2]) qs[i] = 2;
+            else if (q[1] == Quests.T_TOWER && bestFloor() >= q[2]) qs[i] = 2;
             else if (q[1] == Quests.T_ARENA && arenaWins >= q[3]) qs[i] = 2;
         }
+    }
+
+    private int bestFloor() {
+        int f = towerFloor;
+        for (int i = 1; i < 6; i++) f = Math.max(f, heroFloor[i]);
+        return f;
     }
 
     private int mapsDone() {
@@ -830,7 +860,7 @@ public class Game extends GameCanvas implements Runnable {
         if (q[9] > 0) gear[q[9]]++;
         if (q[10] > 0) frag[q[10]] += q[11];
         potions += q[12];
-        if (q[8] > 0) shareExp(q[8]);
+        if (q[8] > 0) shareExp(q[8] * 9 / 10);
         qCheck();
         toast("Hoàn thành: " + Quests.TITLE[i]);
     }
@@ -965,6 +995,7 @@ public class Game extends GameCanvas implements Runnable {
                 add("Tốc độ trận đánh: " + (speed == 0 ? "Chậm" : (speed == 1 ? "Vừa" : "Nhanh")), true, 0);
                 add("Tự lưu khi nghỉ ở nhà: " + (autosave ? "Bật" : "Tắt"), true, 1);
                 add("Xóa dữ liệu lưu", hasSave, 2);
+                add("Âm thanh: " + (Sound.on ? "Bật" : "Tắt"), true, 4);
                 add("Quay lại", true, 3);
                 break;
             case L_NPC:
@@ -1113,6 +1144,11 @@ public class Game extends GameCanvas implements Runnable {
                 travel(id);
                 break;
             case L_SET:
+                if (id == 4) {
+                    Sound.on = !Sound.on;
+                    refresh();
+                    break;
+                }
                 if (id == 0) speed = (speed + 1) % 3;
                 else if (id == 1) autosave = !autosave;
                 else if (id == 2) deleteSave();
@@ -1368,6 +1404,7 @@ public class Game extends GameCanvas implements Runnable {
                 if (id == 0) return "Tốc độ hoạt cảnh trong trận đánh. Bấm OK để đổi.";
                 if (id == 1) return "Tự lưu game mỗi khi nghỉ ở nhà.";
                 if (id == 2) return "Xóa toàn bộ dữ liệu lưu (không thể hoàn tác).";
+                if (id == 4) return "Bật hoặc tắt nhạc nền và tiếng động.";
                 return "";
             case L_NPC:
                 if (id >= 0) return Quests.DESC[id] + (qs[id] == 0 ? " Thưởng:" + qReward(id) : " Tiến độ: " + qProgress(id));
@@ -1421,7 +1458,7 @@ public class Game extends GameCanvas implements Runnable {
                 o.writeInt(gear[i]);
                 o.writeInt(frag[i]);
             }
-            for (int i = 0; i < Quests.N; i++) {
+            for (int i = 0; i < 37; i++) {
                 o.writeInt(qs[i]);
                 o.writeInt(qp[i]);
             }
@@ -1433,6 +1470,10 @@ public class Game extends GameCanvas implements Runnable {
             o.writeInt(jobI);
             o.writeInt(jobS);
             o.writeInt(jobP);
+            for (int i = 37; i < Quests.N; i++) {
+                o.writeInt(qs[i]);
+                o.writeInt(qp[i]);
+            }
             byte[] b = bo.toByteArray();
             RecordStore rs = RecordStore.openRecordStore("rpgsave", true);
             if (rs.getNumRecords() == 0) rs.addRecord(b, 0, b.length);
@@ -1470,7 +1511,8 @@ public class Game extends GameCanvas implements Runnable {
                 gear[i] = in.readInt();
                 frag[i] = in.readInt();
             }
-            for (int i = 0; i < Quests.N; i++) {
+            for (int i = 37; i < Quests.N; i++) qs[i] = qp[i] = 0;
+            for (int i = 0; i < 37; i++) {
                 qs[i] = in.readInt();
                 qp[i] = in.readInt();
             }
@@ -1488,6 +1530,10 @@ public class Game extends GameCanvas implements Runnable {
                 jobI = in.readInt();
                 jobS = in.readInt();
                 jobP = in.readInt();
+                for (int i = 37; i < Quests.N; i++) {
+                    qs[i] = in.readInt();
+                    qp[i] = in.readInt();
+                }
             } catch (Exception old) {
                 // save cũ chưa có tiến trình tháp riêng
             }
@@ -1636,6 +1682,7 @@ public class Game extends GameCanvas implements Runnable {
         } else if (cmd.equals("ending")) {
             script = null;
             state = END;
+            endStep = 0;
         }
     }
 
@@ -1758,6 +1805,13 @@ public class Game extends GameCanvas implements Runnable {
         fS[i] = s;
         fCol[i] = col;
         fAge[i] = 0;
+        if (col == 0x44DD66) {
+            Fx.heal(cx, top + 24);
+            Sound.sfx(1);
+        } else if (s.length() > 0 && (s.charAt(0) == '-' || Character.isDigit(s.charAt(0)))) {
+            Fx.hit(cx, top + 24);
+            Sound.sfx(0);
+        }
     }
 
     private void floatFoe(int i, String s, int col) {
@@ -2001,6 +2055,7 @@ public class Game extends GameCanvas implements Runnable {
             case 1:
                 bSkSel = 0;
                 bPhase = B_SKILL;
+                    skSeen = -1;
                 break;
             case 2:
                 if (!tuanIn()) banner("Chỉ dùng thuốc khi có Tuấn trong trận!", 1100);
@@ -2112,6 +2167,16 @@ public class Game extends GameCanvas implements Runnable {
             hitFoe(tgt, dmgCalc(atkOf(a), foes[tgt].def));
             afterHeroAction();
         } else if (act == 1) {
+            int eff = skd(a, bSkill)[2];
+            Sound.sfx(4);
+            int[] o = new int[2];
+            boolean ally = eff >= 4 && eff <= 6, all = eff == 2 || eff == 5 || eff == 8;
+            int cnt = ally ? bt.length : foes.length;
+            for (int i = 0; i < cnt; i++) {
+                if (!all && i != Math.max(0, tgt)) continue;
+                slot(ally, i, cnt, o);
+                Fx.skill(eff, o[0], o[1] - 24);
+            }
             doSkill(a, bSkill, tgt);
         } else {
             bSupportUsed = true;
@@ -2336,6 +2401,7 @@ public class Game extends GameCanvas implements Runnable {
         }
         gold += gd;
         String m = "THẮNG!";
+        Sound.sfx(3);
         if (ex > 0) m += "\nTuấn +" + ex + " EXP, đồng đội +" + ex * 8 / 10;
         if (gd > 0) m += "\n+" + gd + " vàng";
         for (int i = 0; i < roster.length && ex > 0; i++) {
@@ -2347,6 +2413,7 @@ public class Game extends GameCanvas implements Runnable {
             int sc = r.skillCount();
             if (r.addExp(amt) > 0) {
                 m += "\n" + r.name + " lên cấp " + r.lv + "!";
+                Sound.sfx(2);
                 if (r.skillCount() > sc) m += "\n" + r.name + " học chiêu " + Hero.SKN[r.kind][r.skillCount() - 1] + "!";
             }
         }
@@ -2419,7 +2486,7 @@ public class Game extends GameCanvas implements Runnable {
             refund = " (Thuốc đã dùng được hoàn lại.)";
         }
         for (int k = 0; k < 4; k++) heroCd[0][k] = 0;
-        banner("Sức mạnh tình yêu bùng cháy trong Tuấn!" + refund, 1800);
+        if (refund.length() > 0) banner(refund.trim(), 1800);
         anim(1200, A_ROUND);
         runScript(Story.S_LOVE, BATTLE);
     }
@@ -2541,14 +2608,14 @@ public class Game extends GameCanvas implements Runnable {
             g.setColor(0xFFDD33);
             drawCenter(g, "THẾ GIỚI SONG SONG", 6);
             g.setFont(font);
-            int y = h * 34 / 100, bw = w * 36 / 100;
+            int y = h * 34 / 100, bw = w * 36 / 100, mx = w - bw - 4;
             g.setColor(0x1A1030);
-            g.fillRect((w - bw) / 2, y - 6, bw, lN * (fh + 6) + 8);
-            g.setColor(0xC9A0FF);
-            g.drawRect((w - bw) / 2, y - 6, bw, lN * (fh + 6) + 8);
+            g.fillRect(mx, y - 6, bw, lN * (fh + 6) + 8);
+            g.setColor(0xFFD866);
+            g.drawRect(mx, y - 6, bw, lN * (fh + 6) + 8);
             for (int i = 0; i < lN; i++) {
                 g.setColor(!lOn[i] ? 0x666666 : (i == lSel ? 0xFFDD33 : 0xFFFFFF));
-                drawCenter(g, (i == lSel ? "> " : "") + lItems[i], y + i * (fh + 6));
+                g.drawString((i == lSel ? "> " : "  ") + lItems[i], mx + 6, y + i * (fh + 6), TL);
             }
             if (toastTime > 0) {
                 g.setColor(0xFFFF99);
@@ -2727,6 +2794,7 @@ public class Game extends GameCanvas implements Runnable {
             if (done || giverHas(gv, 0)) drawMark(g, n[1] * TS - camX + 8, n[2] * TS - camY - 40 - ((tick / 250) & 1) * 3, done);
         }
 
+        Fx.weather(g, map.id, w, h, tick);
         g.setColor(0x000000);
         g.fillRect(0, 0, w, fh + 2);
         g.setColor(0xFFFFFF);
@@ -3138,6 +3206,8 @@ public class Game extends GameCanvas implements Runnable {
         int ph = panelH();
         int sh = h - ph;
         int ground = sh * 55 / 100;
+        jolt = Fx.shake > 0 ? ((tick / 40 & 1) == 0 ? 3 : -3) : 0;
+        g.translate(jolt, 0);
         drawBackdrop(g, sh, ground);
 
         // vẽ từ trên xuống dưới theo chân
@@ -3230,6 +3300,9 @@ public class Game extends GameCanvas implements Runnable {
 
     /** Bảng lựa chọn: 2 dòng ở dưới cùng màn hình. */
     private void drawBattlePanel(Graphics g, int sh, int fh) {
+        Fx.draw(g);
+        g.translate(-jolt, 0);
+        jolt = 0;
         int ph = h - sh;
         g.setColor(0x0A0A18);
         g.fillRect(0, sh, w, ph);
@@ -3240,6 +3313,23 @@ public class Game extends GameCanvas implements Runnable {
         Hero a = bt[clamp(bActor, 0, bt.length - 1)];
         if (bPhase == B_SKILL) {
             int n = a.skillCount();
+            if (skSeen != bSkSel) {
+                skSeen = bSkSel;
+                skSince = tick;
+            }
+            if ((tick - skSince + 1000000) % 1000000 >= 2000) {
+                int[] d = skd(a, bSkSel);
+                String[] what = {"", "Đánh mạnh 1 quái", "Đánh tất cả quái", "Đánh và gây chảy máu",
+                    "Hồi máu 1 đồng đội", "Hồi máu cả đội", "Tạo khiên bảo vệ", "Đánh, làm choáng 1 quái",
+                    "Đánh, làm choáng cả bầy"};
+                g.setColor(0x14102A);
+                g.fillRect(2, sh - fh * 2 - 10, w - 4, fh * 2 + 8);
+                g.setColor(0xFFDD33);
+                g.drawRect(2, sh - fh * 2 - 10, w - 5, fh * 2 + 7);
+                g.drawString(fit(Hero.SKN[a.kind][bSkSel] + ": " + what[d[2]], w - 14), 8, sh - fh * 2 - 6, TL);
+                g.setColor(0xFFFFFF);
+                g.drawString("Tốn " + skillCost(a, bSkSel) + " MP, hồi chiêu " + d[1] + " lượt", 8, sh - fh - 5, TL);
+            }
             for (int i = 0; i < n; i++) {
                 int x = 12 + (i % 2) * cw;
                 int y = i < 2 ? r1 : r2;
@@ -3288,7 +3378,40 @@ public class Game extends GameCanvas implements Runnable {
         drawCenter(g, "Nhấn OK để tỉnh lại", h / 2 + fh + 4);
     }
 
+    private void drawBoss(Graphics g) {
+        // màu: 0 da, 1 tối, 2 đen, 3 đỏ, 4 vàng, 5 răng, 6 sừng
+        int[][] face = {
+            {1,6, 14,0,22,42,40,26}, {1,6, 82,0,74,42,56,26}, {0,0, 48,50,32,34}, {1,0, 20,58,76,58,48,95},
+            {1,0, 2,40,24,44,22,62}, {1,0, 94,40,72,44,74,62}, {1,1, 20,32,44,48,22,42}, {1,1, 76,32,52,48,74,42},
+            {1,4, 24,44,43,51,28,52}, {1,4, 72,44,53,51,68,52}, {1,3, 33,46,36,52,30,49}, {1,3, 63,46,60,52,66,49},
+            {1,1, 44,60,52,60,48,50}, {1,2, 18,62,78,62,48,88}, {1,3, 30,72,66,72,48,85},
+            {1,5, 22,63,29,64,27,73}, {1,5, 32,64,39,65,36,72}, {1,5, 43,65,53,65,48,73}, {1,5, 57,65,64,64,60,72},
+            {1,5, 67,64,74,63,69,73}, {1,5, 37,82,43,84,41,75}, {1,5, 59,82,53,84,55,75}
+        };
+        int el = (tick - endAt + 1000000) % 1000000, size = h - 16;
+        g.setColor(0x000000);
+        g.fillRect(0, 0, w, h);
+        if (el < 800) return;
+        if (boss == null) {
+            int[] pal = {0x6A2A4A, 0x2A0A20, 0x0A0008, 0xD01818, 0xFFE020, 0xF0E8D0, 0x8A7A60};
+            boss = Image.createRGBImage(MonsterArt.raster(face, pal, size, size, 96, 96), size, size, true);
+        }
+        int x = (w - size) / 2, y = 8 + (el > 5000 ? (el / 90 & 1) * 2 : 0);
+        g.drawImage(boss, x, y, TL);
+        g.setColor(0x000000);
+        int dark = 8 - (el - 800) / 400; // hiện dần qua các vạch tối
+        for (int i = 0; dark > 0 && i < h; i += 8) g.fillRect(0, i, w, dark);
+        if (el > 4200) {
+            g.setColor(0xCC2222);
+            drawCenter(g, "Khà khà khà...", h - font.getHeight() - 2);
+        }
+    }
+
     private void drawEnd(Graphics g) {
+        if (endStep == 1) {
+            drawBoss(g);
+            return;
+        }
         int fh = font.getHeight();
         g.setColor(0x101830);
         g.fillRect(0, 0, w, h);
@@ -3302,7 +3425,7 @@ public class Game extends GameCanvas implements Runnable {
         drawCenter(g, "nhút nhát ngày nào nữa.", h / 2 + fh + 4);
         if (((tick / 400) & 1) == 0) {
             g.setColor(0xAAAAAA);
-            drawCenter(g, "Nhấn OK để về màn hình chính", h - fh * 2);
+            drawCenter(g, "Nhấn OK để tiếp tục", h - fh * 2);
         }
     }
 }

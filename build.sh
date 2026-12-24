@@ -4,6 +4,37 @@ set -e
 rm -rf build
 mkdir -p build/stubs_src build/stubs build/classes
 S=build/stubs_src
+cat > $S/Manager.java <<'STUB'
+package javax.microedition.media;
+public final class Manager {
+    public static Player createPlayer(java.io.InputStream in, String type) throws java.io.IOException, MediaException { return null; }
+    public static void playTone(int n, int d, int v) throws MediaException {}
+}
+STUB
+cat > $S/MediaException.java <<'STUB'
+package javax.microedition.media;
+public class MediaException extends Exception {}
+STUB
+cat > $S/Player.java <<'STUB'
+package javax.microedition.media;
+public interface Player {
+    void realize() throws MediaException;
+    void start() throws MediaException;
+    void close();
+    void setLoopCount(int n);
+    Control getControl(String t);
+}
+STUB
+cat > $S/Control.java <<'STUB'
+package javax.microedition.media;
+public interface Control {}
+STUB
+cat > $S/VolumeControl.java <<'STUB'
+package javax.microedition.media.control;
+public interface VolumeControl extends javax.microedition.media.Control {
+    int setLevel(int l);
+}
+STUB
 
 # --- Thư viện MIDP "giả" chỉ dùng để biên dịch (không đóng gói vào jar) ---
 cat > $S/MIDlet.java <<'STUB'
@@ -56,6 +87,7 @@ STUB
 cat > $S/Image.java <<'STUB'
 package javax.microedition.lcdui;
 public class Image {
+  public static Image createImage(String name) throws java.io.IOException { return null; }
     public static Image createRGBImage(int[] rgb, int w, int h, boolean alpha) { return null; }
     public int getWidth() { return 0; }
     public int getHeight() { return 0; }
@@ -67,6 +99,8 @@ public class Graphics {
     public static final int HCENTER = 1, VCENTER = 2, LEFT = 4, RIGHT = 8, TOP = 16, BOTTOM = 32, BASELINE = 64;
     public void setColor(int c) {}
     public void setFont(Font f) {}
+    public void drawArc(int x, int y, int w, int h, int a, int b) {}
+    public void translate(int x, int y) {}
     public void fillRect(int x, int y, int w, int h) {}
     public void drawRect(int x, int y, int w, int h) {}
     public void drawLine(int a, int b, int c, int d) {}
@@ -109,7 +143,7 @@ javac -encoding UTF-8 -source 1.3 -target 1.1 -d build/stubs $S/*.java \
 jar cf build/stubs.jar -C build/stubs .
 javac -encoding UTF-8 -source 1.3 -target 1.1 -cp build/stubs.jar -d build/classes ./*.java \
   || javac -encoding UTF-8 -source 1.5 -target 1.5 -cp build/stubs.jar -d build/classes ./*.java
-cp icon.png build/classes/
+cp icon.png avatar.png town.mid battle.mid boss.mid build/classes/
 jar cfm build/in.jar MANIFEST.MF -C build/classes .
 
 # --- Preverify (bắt buộc với J2ME) bằng ProGuard ---

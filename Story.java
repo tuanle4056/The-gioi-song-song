@@ -376,7 +376,7 @@ public class Story {
             "@flash",
             "@flash",
             "|Yêu Vương hóa thành hình dạng thật: một con quái vật khổng lồ! Khí tức của hắn áp đảo toàn bộ phe ta.",
-            "Tuấn|Ta không sợ ngươi nữa!",
+            "Tuấn|Ta sẽ đánh ngươi đến hơi thở cuối cùng!",
             "@battle:6:" + S_EPILOGUE + ":0"
         },
         // 32 - KẾT THÚC TRẬN CHIẾN, TRỞ VỀ THẾ GIỚI CŨ
@@ -431,7 +431,7 @@ public class Story {
             "|Một luồng khí tức vô cùng lớn chảy từ mọi người, tập trung vào Tuấn.",
             "@flash",
             "@flash",
-            "|Tuấn đứng dậy, người tỏa khói, hai nắm đấm bừng cháy! [Sức Mạnh Tình Yêu: ATK x1,4, DEF x1,25, hồi 4% HP mỗi lượt, tốn ít MP hơn]",
+            "|Tuấn đứng dậy, người tỏa khói, hai nắm đấm bừng cháy! [Sức mạnh bùng cháy: ATK x1,4, DEF x1,25, hồi 4% HP mỗi lượt, tốn ít MP hơn]",
             "@love:1"
         },
         // 36.. - HỘI THOẠI NPC

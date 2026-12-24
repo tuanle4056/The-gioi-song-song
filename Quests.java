@@ -50,7 +50,11 @@ public class Quests {
         {4, 2, 7, 8, 12, 2, 4, 146, 350, 6, 0, 0, 0},
         {6, 6, 5, 0, 15, 2, 4, 200, 400, 0, 0, 0, 2},       // 34: Tháp thử thách tầng 5
         {4, 7, 0, 3, 20, 2, 4, 266, 600, 0, 9, 3, 0},       // 35: Đấu trường thắng 3 trận
-        {5, 3, 15, 0, 5, 2, 2, 66, 0, 0, 0, 0, 5}          // 36: Y tá - ôn luyện đến Lv15
+        {5, 3, 15, 0, 5, 2, 2, 66, 0, 0, 0, 0, 5},          // 36: Y tá - rèn luyện thêm 2 cấp
+        {6, 6, 10, 0, 0, 2, 9, 200, 600, 0, 0, 0, 2},
+        {6, 6, 20, 0, 0, 2, 9, 400, 1200, 0, 0, 0, 2},
+        {6, 6, 30, 0, 0, 2, 9, 600, 1800, 0, 0, 0, 2},
+        {6, 6, 40, 0, 0, 2, 9, 800, 2400, 0, 0, 0, 2}
     };
     public static final int N = Q.length;
 
@@ -91,7 +95,11 @@ public class Quests {
         "Quái đang vây đồn, anh em không ra tuần được.~Đồn không đủ quân ạ?~Không. Cháu đến đồn cảnh sát dẹp chúng giúp chú.~Cháu đến đồn ngay.",
         "Tháp thử thách mới là nơi đo bản lĩnh.~Cháu muốn thử ạ.~Leo đến tầng 5 rồi về đây.~Cháu sẽ leo tới.",
         "Đấu trường sẽ rèn phản xạ cho cháu.~Đấu với ai ạ?~Ai cũng được, thắng đủ 3 trận.~Cháu vào đấu đây.",
-        "Em đánh nhiều mà nền tảng chưa vững.~Em nên làm gì ạ?~Ôn luyện đến Lv15 cho chị yên tâm.~Em nghe chị."
+        "Em đánh nhiều mà nền tảng chưa vững.~Em nên làm gì ạ?~Rèn thêm 2 cấp nữa cho chị yên tâm.~Em nghe chị.",
+        "Tháp cổ lại rung chuyển, tầng 10 có tiếng gầm.~Cháu lên xem được không ạ?~Leo tới tầng 10 rồi về báo bác.~Cháu sẽ leo tới.",
+        "Tháp cổ lại rung chuyển, tầng 20 có tiếng gầm.~Cháu lên xem được không ạ?~Leo tới tầng 20 rồi về báo bác.~Cháu sẽ leo tới.",
+        "Tháp cổ lại rung chuyển, tầng 30 có tiếng gầm.~Cháu lên xem được không ạ?~Leo tới tầng 30 rồi về báo bác.~Cháu sẽ leo tới.",
+        "Tháp cổ lại rung chuyển, tầng 40 có tiếng gầm.~Cháu lên xem được không ạ?~Leo tới tầng 40 rồi về báo bác.~Cháu sẽ leo tới."
     };
 
     public static final String[] TITLE = {
@@ -101,7 +109,7 @@ public class Quests {
         "Sắt vụn", "Mảnh khiên", "Mảnh áo choàng", "Phế liệu nhà máy", "Vỏ sò quý", "Tinh thể băng", "Gom vật liệu",
         "Cùng luyện với Bạn học", "Cùng luyện với Hoa", "Cùng luyện với GVCN", "Cùng luyện với Hiệu trưởng", "Cùng luyện với Cảnh sát",
         "Thuốc cho trạm y tế", "Dọn dẹp làng", "Hàng siêu thị", "Bạn học nhờ vả", "Tuần tra đồn cảnh sát",
-        "Thử sức ở Tháp", "Đấu trường", "Ôn luyện"};
+        "Thử sức ở Tháp", "Đấu trường", "Rèn luyện cùng y tá","Tháp thử thách tầng 10", "Tháp thử thách tầng 20", "Tháp thử thách tầng 30", "Tháp thử thách tầng 40"};
 
     public static final String[] DESC = {
         "Thắng các trận đánh quái ở Bãi luyện tập.", "Thắng các trận đánh quái ở Con đê.", "Thắng các trận đánh quái ở Rừng rậm.", "Thắng các trận đánh quái ở Trường học.",
@@ -126,5 +134,5 @@ public class Quests {
         "Thắng các trận đánh quái ở Trạm y tế để lấy thuốc.", "Thắng các trận đánh quái bất kỳ cho làng yên ổn.",
         "Thắng các trận đánh quái ở Siêu thị.", "Thắng các trận đánh quái ở Trường học giúp tôi.", "Thắng các trận đánh quái ở Đồn cảnh sát.",
         "Lên đến tầng 5 của Tháp thử thách.", "Thắng các trận ở Đấu trường.",
-        "Rèn luyện đến Lv15."};
+        "Rèn luyện thêm 2 cấp rồi báo lại chị.","Lên đến tầng 10 của Tháp thử thách.", "Lên đến tầng 20 của Tháp thử thách.", "Lên đến tầng 30 của Tháp thử thách.", "Lên đến tầng 40 của Tháp thử thách."};
 }
