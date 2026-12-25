@@ -10,7 +10,7 @@ public class Sound {
     private static final String[] FILE = {"/town.mid", "/battle.mid", "/boss.mid"};
     // 0 trúng đòn, 1 hồi máu, 2 lên cấp, 3 thắng, 4 dùng chiêu, 5 qua cổng
     private static final int[][] SFX = {
-        {48, 41}, {72, 76, 79}, {60, 64, 67, 72, 76, 79, 84}, {67, 67, 72, 76, 72, 79}, {55, 62, 69, 76}, {76, 69}
+        {48, 41}, {72, 76, 79}, {67, 76, 84}, {67, 72, 79}, {55, 62, 69, 76}, {76, 69}
     };
 
     public static boolean fx = true;
@@ -27,7 +27,7 @@ public class Sound {
                         try {
                             if (want != track) change(want);
                             tone();
-                            Thread.sleep(45);
+                            Thread.sleep(seq != null ? 110 : 45);
                         } catch (Exception e) {
                         }
                     }
@@ -62,6 +62,11 @@ public class Sound {
         } catch (Exception e) {
             player = null;
         }
+    }
+
+    /** Bỏ các nốt tiếng động còn đang chờ phát. */
+    public static void hush() {
+        seq = null;
     }
 
     public static void stop() {

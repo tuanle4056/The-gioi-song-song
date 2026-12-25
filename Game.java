@@ -2018,6 +2018,7 @@ public class Game extends GameCanvas implements Runnable {
         lastLost = lost;
         for (int i = 0; i < roster.length; i++) if (roster[i].hp <= 0) roster[i].hp = 1;
         state = MAP;
+        Sound.hush();
         if (leaveLair) {
             leaveLair = false;
             healParty(100);
