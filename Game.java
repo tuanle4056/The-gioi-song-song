@@ -1027,7 +1027,14 @@ public class Game extends GameCanvas implements Runnable {
             case L_CHEAT:
                 lTitle = "Cheat (test)";
                 String[] cheats = {"+1 cấp", "+5 cấp", "+10000 vàng", "Đủ đồ + mảnh", "+99 thuốc", "Xong nhiệm vụ đang làm", "Đóng"};
-                for (int i = 0; i < cheats.length; i++) add(cheats[i], true, i);
+                for (int i = 0; i < cheats.length - 1; i++) add(cheats[i], true, i);
+                for (int i = 0; i < roster.length; i++) { // tăng cấp từng đồng đội
+                    Hero r = roster[i];
+                    if (r == null || r == tuan) continue;
+                    add(r.name + " (Lv" + r.lv + ") +1 cấp", true, 100 + i);
+                    add(r.name + " (Lv" + r.lv + ") +5 cấp", true, 200 + i);
+                }
+                add(cheats[cheats.length - 1], true, cheats.length - 1);
                 break;
             case L_PICK:
                 lTitle = "Chọn nhân vật";
@@ -1227,6 +1234,13 @@ public class Game extends GameCanvas implements Runnable {
     }
 
     private void cheat(int id) {
+        if (id >= 100) {
+            Hero r = roster[id % 100];
+            r.setLevel(r.lv + (id >= 200 ? 5 : 1));
+            qCheck();
+            toast("Cheat OK - " + r.name + " Lv" + r.lv);
+            return;
+        }
         if (id == 0) tuan.setLevel(tuan.lv + 1);
         else if (id == 1) tuan.setLevel(tuan.lv + 5);
         else if (id == 2) gold += 10000;
