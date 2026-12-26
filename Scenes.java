@@ -119,8 +119,6 @@ public class Scenes {
         if (face == null) return;
         int y = Math.max(0, boxY - 80);
         g.drawImage(face, 4, y, TL);
-        g.setColor(0xFFDD33);
-        g.drawRect(3, y - 1, 81, 81);
     }
 
     public static int[] grab(Image im, int w, int h) {
