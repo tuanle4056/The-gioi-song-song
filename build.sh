@@ -102,6 +102,7 @@ STUB
 cat > $S/Graphics.java <<'STUB'
 package javax.microedition.lcdui;
 public class Graphics {
+    public int getClipWidth() { return 0; }
     public void drawRGB(int[] p, int o, int s, int x, int y, int w, int h, boolean a) {}
     public static final int HCENTER = 1, VCENTER = 2, LEFT = 4, RIGHT = 8, TOP = 16, BOTTOM = 32, BASELINE = 64;
     public void setColor(int c) {}
@@ -150,7 +151,7 @@ javac -encoding UTF-8 -source 1.3 -target 1.1 -d build/stubs $S/*.java \
 jar cf build/stubs.jar -C build/stubs .
 javac -encoding UTF-8 -source 1.3 -target 1.1 -cp build/stubs.jar -d build/classes ./*.java \
   || javac -encoding UTF-8 -source 1.5 -target 1.5 -cp build/stubs.jar -d build/classes ./*.java
-cp icon.png avatar.png scenes.dat town.mid battle.mid boss.mid build/classes/
+cp icon.png avatar.png scenes.dat town.mp3 town.mid battle.mid boss.mid build/classes/
 jar cfm build/in.jar MANIFEST.MF -C build/classes .
 
 # --- Preverify (bắt buộc với J2ME) bằng ProGuard ---

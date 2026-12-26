@@ -87,6 +87,29 @@ public class Scenes {
                 g.setColor(0xFFFFFF);
                 g.fillRect(0, 0, w, h);
             }
+        } else if (id == 8) { // quái tràn vào, mưa bẩn màu đen
+            pan(g, scene(40), w, h, t, 0);
+            g.setColor(0x0A0808);
+            for (int i = 0; i < 55; i++) {
+                int x = (i * 61) % w, y = (i * 43 + t * (3 + i % 3) / 8) % h;
+                g.fillRect(x, y, 2, 6 + i % 5);
+            }
+        } else if (id == 9) { // con quái lao về phía Hoa và Tuấn
+            pan(g, scene(41), w, h, 0, 0);
+            int k = Math.min(1000, t / 2); // 2 giây
+            int s = k < 333 ? 0 : k < 666 ? 1 : 2;
+            if (extraId != 44 + s) {
+                extra = load(44 + s);
+                extraId = 44 + s;
+            }
+            int j = k < 1000 ? 0 : (t / 60 % 3 - 1) * 2;
+            if (extra != null) g.drawImage(extra, k * 60 / 1000 + j, 4 + k * 34 / 1000, TL);
+        } else if (id == 10 || id == 11) {
+            pan(g, scene(id + 32), w, h, t, 0);
+            if (id == 10 && t < 250) {
+                g.setColor(0xFFFFFF);
+                g.fillRect(0, 0, w, h);
+            }
         } else {
             pan(g, scene(id - 1), w, h, t, 0);
         }
@@ -118,7 +141,7 @@ public class Scenes {
         }
         if (face == null) return;
         int y = Math.max(0, boxY - 80);
-        g.drawImage(face, 4, y, TL);
+        g.drawImage(face, name.equals("Tuấn") ? g.getClipWidth() - 84 : 4, y, TL);
     }
 
     public static int[] grab(Image im, int w, int h) {

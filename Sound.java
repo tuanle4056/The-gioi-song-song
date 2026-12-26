@@ -7,7 +7,7 @@ public class Sound {
     private static Player player;
     private static int track = -1, pos;
     private static volatile int[] seq;
-    private static final String[] FILE = {"/town.mid", "/battle.mid", "/boss.mid"};
+    private static final String[] FILE = {"/town.mp3", "/battle.mid", "/boss.mid"};
     // 0 trúng đòn, 1 hồi máu, 2 lên cấp, 3 thắng, 4 dùng chiêu, 5 qua cổng
     private static final int[][] SFX = {
         {48, 41}, {72, 76, 79}, {67, 76, 84}, {67, 72, 79}, {55, 62, 69, 76}, {76, 69},
@@ -51,7 +51,8 @@ public class Sound {
         if (n < 0) return;
         try {
             if (cache[n] == null) {
-                Player p = Manager.createPlayer(Sound.class.getResourceAsStream(FILE[n]), "audio/midi");
+                Player p = Manager.createPlayer(Sound.class.getResourceAsStream(FILE[n]),
+                        FILE[n].endsWith(".mp3") ? "audio/mpeg" : "audio/midi");
                 p.realize();
                 p.prefetch();
                 p.setLoopCount(-1);
