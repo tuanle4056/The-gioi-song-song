@@ -10,7 +10,9 @@ public class Sound {
     private static final String[] FILE = {"/town.mid", "/battle.mid", "/boss.mid"};
     // 0 trúng đòn, 1 hồi máu, 2 lên cấp, 3 thắng, 4 dùng chiêu, 5 qua cổng
     private static final int[][] SFX = {
-        {48, 41}, {72, 76, 79}, {67, 76, 84}, {67, 72, 79}, {55, 62, 69, 76}, {76, 69}
+        {48, 41}, {72, 76, 79}, {67, 76, 84}, {67, 72, 79}, {55, 62, 69, 76}, {76, 69},
+        // 6: còi xe tải rồi tiếng phanh rít
+        {60,60,60,60,60,60,60,60,58,58,58,58,58,58,58,58,100,99,98,97,96,95,94,93}
     };
 
     public static boolean fx = true;

@@ -5,6 +5,7 @@
  *   "Tên|Lời thoại"    hội thoại (Tên để trống = lời dẫn)
  *   "@lệnh:tham số"    lệnh:
  *      flash                  chớp sáng
+ *      img:n                  ảnh cảnh (0 tắt, xem Scenes.draw)
  *      bg:n                   0 hiện cảnh, 1 màn đen
  *      map:id:x:y             chuyển bản đồ
  *      st:n                   đặt giai đoạn truyện
@@ -42,7 +43,9 @@ public class Story {
     public static final String[][] S = {
         // 0 - MỞ ĐẦU: Hoa bị bắt nạt, Tuấn sợ hãi. Người chơi điều khiển Hoa.
         {
+            "@img:1",
             "|Tuấn là nam sinh lớp 12 trầm lặng, có phần nhút nhát. Cậu thầm thích Hoa, bạn cùng lớp, đã lâu nhưng chưa bao giờ đủ can đảm thổ lộ.",
+            "@img:2",
             "|Hôm nay, một nhóm thanh niên to khỏe chặn đường Hoa để trêu ghẹo, bắt nạt.",
             "Côn đồ|Em gái xinh quá! Đi chơi với tụi anh đi!",
             "Hoa|Tránh ra! Tôi không đi đâu hết!",
@@ -69,6 +72,7 @@ public class Story {
             "@item:1",
             "@heal:25",
             "@iflost:" + S_PRO4,
+            "@img:2",
             "Thủ lĩnh côn đồ|Được lắm, đủ rồi đấy. Để đại ca ra tay!",
             "|Tên thủ lĩnh to khỏe hơn hẳn bước ra cùng hai tên đàn em. Hoa đã kiệt sức nhưng vẫn không chịu lùi.",
             "@team:1",
@@ -79,12 +83,16 @@ public class Story {
             "|Hoa gục xuống, nhưng trong lúc giằng co đã giật được chiếc túi của chúng. [Nhận: 20 vàng, Áo ba lỗ]",
             "@gold:20",
             "@item:12",
+            "@img:3",
             "|Hoa bị dồn vào thế bị động đến bật khóc. May có người lớn đi ngang qua can thiệp, nhóm bắt nạt mới chịu bỏ đi.",
+            "@img:4",
             "|Hoa quay sang nhìn Tuấn bằng ánh mắt thất vọng.",
+            "@img:5",
             "|Tuấn lủi thủi đi về. Ánh mắt ấy ám ảnh, dằn vặt cậu đến mức quên cả nhìn đường.",
             "@heal:100",
-            "@flash",
+            "@img:7",
             "|Một chiếc xe tải lao thẳng tới trước mặt!",
+            "@img:0",
             "@bg:1",
             "|Trời tối sầm lại...",
             "@map:1:10:10",
@@ -375,6 +383,7 @@ public class Story {
             "Yêu Vương|Khà khà khà... Ngươi tưởng đã thắng rồi sao?",
             "@flash",
             "@flash",
+            "@form",
             "|Yêu Vương hóa thành hình dạng thật: một con quái vật khổng lồ! Khí tức của hắn áp đảo toàn bộ phe ta.",
             "Tuấn|Ta sẽ đánh ngươi đến hơi thở cuối cùng!",
             "@battle:6:" + S_EPILOGUE + ":0"

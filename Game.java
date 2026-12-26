@@ -102,6 +102,10 @@ public class Game extends GameCanvas implements Runnable {
     // ---- hội thoại ----
     private String[] script;
     private int sp, cutReturn, cutBg, flashT;
+    private int cutImg, imgT;
+    private int[] fadePix; // ảnh menu đang mờ dần
+    private int fadeT;
+    private static final int FADE = 2000;
     private String cutName = "", cutText = "";
     private int[] nextTeam;
 
@@ -305,6 +309,14 @@ public class Game extends GameCanvas implements Runnable {
         if (toastTime > 0) toastTime -= dt;
         for (int i = 0; i < MAXF; i++) if (fS[i] != null) fAge[i] += dt;
         int pr = takePressed();
+        if (fadePix != null) { // đang chuyển cảnh: khoá phím, game đứng chờ
+            fadeT += dt;
+            if (fadeT < FADE) return;
+            fadePix = null;
+            held = 0;
+            return;
+        }
+        if (cutImg > 0) imgT += dt;
         switch (state) {
             case TITLE: case LIST: updateList(pr); break;
             case MAP: updateMap(dt, pr); break;
@@ -1091,10 +1103,17 @@ public class Game extends GameCanvas implements Runnable {
                     openChild(L_HELP, 0);
                     break;
                 }
-                if (id == 0) {
-                    loadGame();
-                } else if (id == 1) {
-                    newGame();
+                if (id == 0 || id == 1) {
+                    Image menu = Image.createImage(w, h);
+                    Graphics mg = menu.getGraphics();
+                    mg.setFont(font);
+                    drawList(mg);
+                    if (id == 0) loadGame();
+                    else newGame();
+                    if (state != TITLE && state != LIST) {
+                        fadePix = Scenes.grab(menu, w, h);
+                        fadeT = 0;
+                    }
                 } else if (id == 2 || id == 3) {
                     loadGame();
                     if (state == MAP) {
@@ -1590,6 +1609,8 @@ public class Game extends GameCanvas implements Runnable {
         sp = 0;
         cutReturn = ret;
         cutBg = 0;
+        cutImg = 0;
+        Scenes.bigBoss = false;
         cutName = "";
         cutText = "";
         flashT = 0;
@@ -1635,6 +1656,12 @@ public class Game extends GameCanvas implements Runnable {
             flashT = 420;
         } else if (cmd.equals("bg")) {
             cutBg = toInt(a[1]);
+        } else if (cmd.equals("form")) {
+            Scenes.bigBoss = true;
+        } else if (cmd.equals("img")) {
+            cutImg = toInt(a[1]);
+            imgT = 0;
+            if (cutImg == 7) Sound.sfx(6);
         } else if (cmd.equals("map")) {
             warp(toInt(a[1]), toInt(a[2]), toInt(a[3]));
         } else if (cmd.equals("st")) {
@@ -2542,6 +2569,7 @@ public class Game extends GameCanvas implements Runnable {
             case OVER: drawOver(g); break;
             case END: drawEnd(g); break;
         }
+        if (fadePix != null) Scenes.blend(g, fadePix, w, h, Math.max(0, 255 - fadeT * 255 / FADE));
         flushGraphics();
     }
 
@@ -2989,7 +3017,10 @@ public class Game extends GameCanvas implements Runnable {
     }
 
     private void drawCut(Graphics g) {
-        if (cutBg == 1) {
+        if (cutImg > 0) {
+            Scenes.draw(g, cutImg, w, h, imgT);
+            if (cutImg == 7 && imgT < 3600) return; // chiếu hết clip mới hiện chữ
+        } else if (cutBg == 1) {
             g.setColor(0x000000);
             g.fillRect(0, 0, w, h);
         } else if (cutReturn == BATTLE && foes != null) {
@@ -2999,6 +3030,7 @@ public class Game extends GameCanvas implements Runnable {
         }
         int fh = font.getHeight();
         int bh = Math.max(fh * 5 + 10, h * 40 / 100);
+        if (cutImg > 0) bh = Math.max(84, fh * 5 + 8);
         int by = h - bh;
         g.setColor(0x000020);
         g.fillRect(0, by, w, bh);
@@ -3016,6 +3048,7 @@ public class Game extends GameCanvas implements Runnable {
             g.setColor(0xFFDD33);
             g.fillTriangle(w - 18, h - 14, w - 10, h - 14, w - 14, h - 8);
         }
+        Scenes.portrait(g, cutName, cutText, cutImg, by);
         if (flashT > 0 && ((flashT / 70) & 1) == 0) {
             g.setColor(0xFFFFFF);
             g.fillRect(0, 0, w, h);
