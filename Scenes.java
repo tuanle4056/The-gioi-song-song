@@ -26,7 +26,7 @@ public class Scenes {
             }
             byte[] b = new byte[len];
             in.readFully(b);
-            in.close();
+            raw.close(); // KHÔNG gọi in.close(): J2ME không có FilterInputStream
             return Image.createImage(b, 0, len);
         } catch (Exception e) {
             return null;
