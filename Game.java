@@ -19,6 +19,7 @@ public class Game extends GameCanvas implements Runnable {
     private int[] heroFloor = new int[6];
     private MiniGame mini;
     private int jobI, jobS, jobP;
+    private int jobsDone; // số việc làng đã xong, xen vào chuỗi nhiệm vụ
     private boolean jobMini;
     private int jolt;
     private int skSeen = -1, skSince, endStep, endAt;
@@ -363,6 +364,7 @@ public class Game extends GameCanvas implements Runnable {
         towerFloor = 0;
         heroFloor = new int[6];
         jobI = jobS = jobP = 0;
+        jobsDone = 0;
         arenaWins = 0;
         coopPartner = -1;
         coopLeft = 0;
@@ -704,6 +706,10 @@ public class Game extends GameCanvas implements Runnable {
     private void board() {
         int[] j = Jobs.J[jobI];
         if (jobS == 0) {
+            if (!jobDue()) {
+                toast("Chưa có việc mới, hãy giúp mọi người trước.");
+                return;
+            }
             for (int i = 0; i < Quests.N; i++) {
                 if ((i < 14 || i > 16) && (qs[i] == 1 || qs[i] == 2)) {
                     toast("Hãy xong nhiệm vụ đang làm trước!");
@@ -712,6 +718,7 @@ public class Game extends GameCanvas implements Runnable {
             }
             if (j[0] == 2 && st > 4) {
                 jobI = (jobI + 1) % Jobs.J.length;
+                jobsDone++;
                 toast("Việc này không còn, xem việc khác.");
                 return;
             }
@@ -735,8 +742,11 @@ public class Game extends GameCanvas implements Runnable {
             shareExp(exp * 9 / 10);
             jobS = 0;
             jobI = (jobI + 1) % Jobs.J.length;
+            jobsDone++;
             qCheck();
-            toast("Thưởng +" + exp + " EXP, +" + g + " vàng");
+            reward = new String[] {"+" + (exp * 9 / 10) + " EXP", "+" + g + " vàng"};
+            rewardT = 0;
+            say(new String[] {Quests.GNAME[7] + "|Việc làng xong xuôi cả rồi, cảm ơn cháu. Nhận lấy phần thưởng nhé."});
         }
     }
 
@@ -772,6 +782,28 @@ public class Game extends GameCanvas implements Runnable {
 
     /** Nhiệm vụ kế tiếp trong chuỗi (bỏ qua việc đã xong hoặc ngoài giai đoạn truyện). */
     private int nextQuest() {
+        if (jobS != 0 || jobDue()) return -1; // đang đến lượt việc làng
+        return nextNpcQuest();
+    }
+
+    private int doneCount() {
+        int n = 0;
+        for (int k = 0; k < Quests.ORDER.length; k++) if (qs[Quests.ORDER[k]] == 3) n++;
+        return n;
+    }
+
+    /** Cứ 5 nhiệm vụ của NPC thì tới một việc ở Bảng việc làng. */
+    private boolean jobDue() {
+        if (jobsDone >= Jobs.J.length || st < 2) return false;
+        return doneCount() >= (jobsDone + 1) * 5 || nextNpcQuest() < 0;
+    }
+
+    private boolean questActive() {
+        for (int i = 0; i < Quests.N; i++) if ((i < 14 || i > 16) && (qs[i] == 1 || qs[i] == 2)) return true;
+        return false;
+    }
+
+    private int nextNpcQuest() {
         for (int k = 0; k < Quests.ORDER.length; k++) {
             int i = Quests.ORDER[k];
             if (qs[i] != 3 && st >= Quests.Q[i][5] && st <= Quests.Q[i][6]) return i;
@@ -1296,6 +1328,7 @@ public class Game extends GameCanvas implements Runnable {
         else if (id == 4) { potions += 99; mpots += 99; }
         else if (id == 5) {
             for (int i = 0; i < Quests.N; i++) if (i != 15 && qs[i] == 1) qs[i] = 2;
+            if (jobS == 1) jobS = 2;
             coopPartner = -1;
             coopQuest = -1;
         } else { state = MAP; return; }
@@ -1566,6 +1599,7 @@ public class Game extends GameCanvas implements Runnable {
                 o.writeInt(qs[i]);
                 o.writeInt(qp[i]);
             }
+            o.writeInt(jobsDone);
             byte[] b = bo.toByteArray();
             RecordStore rs = RecordStore.openRecordStore("rpgsave", true);
             if (rs.getNumRecords() == 0) rs.addRecord(b, 0, b.length);
@@ -1617,6 +1651,7 @@ public class Game extends GameCanvas implements Runnable {
             }
             heroFloor = new int[6];
             jobI = jobS = jobP = 0;
+            jobsDone = -1;
             try {
                 for (int i = 0; i < 6; i++) heroFloor[i] = in.readInt();
                 jobI = in.readInt();
@@ -1626,9 +1661,11 @@ public class Game extends GameCanvas implements Runnable {
                     qs[i] = in.readInt();
                     qp[i] = in.readInt();
                 }
+                jobsDone = in.readInt();
             } catch (Exception old) {
                 // save cũ chưa có tiến trình tháp riêng
             }
+            if (jobsDone < 0) jobsDone = Math.min(Jobs.J.length, doneCount() / 5);
             tuan = roster[0];
             if (qs[16] == 1) qp[16] = Math.min(qp[16], tuan.lv + 5);
             love = false;
@@ -2907,6 +2944,9 @@ public class Game extends GameCanvas implements Runnable {
             if (done || giverHas(gv, 0)) drawMark(g, n[1] * TS - camX + 8, n[2] * TS - camY - 40 - ((tick / 250) & 1) * 3, done);
         }
 
+        if (map.id == WorldMap.VILLAGE && (jobS == 2 || (jobS == 0 && jobDue() && !questActive()))) {
+            drawMark(g, 34 * TS - camX + 8, 8 * TS - camY - 24 - ((tick / 250) & 1) * 3, jobS == 2);
+        }
         Fx.weather(g, map.id, w, h, tick);
         g.setColor(0x000000);
         g.fillRect(0, 0, w, fh + 2);
@@ -2914,6 +2954,21 @@ public class Game extends GameCanvas implements Runnable {
         g.drawString("Lv" + tuan.lv + " HP " + tuan.hp + "/" + tuan.maxHp + " MP " + tuan.mp + "/" + tuan.maxMp, 2, 1, TL);
         String right = gold + "g";
         if (coopLeft > 0) right = "Cùng luyện " + coopLeft + "  " + right;
+        for (int i = 0; i < Quests.N; i++) {
+            int[] q = Quests.Q[i];
+            if (qs[i] != 1 || (i >= 14 && i <= 16)) continue;
+            if (q[1] == Quests.T_KILL || q[1] == Quests.T_KILLMAP) right = "Còn " + (q[3] - qp[i]) + " trận  " + right;
+            else if (q[1] == Quests.T_ARENA) right = "Còn " + Math.max(0, q[3] - arenaWins) + " trận  " + right;
+        }
+        if (jobS == 1) {
+            int[] j = Jobs.J[jobI];
+            if (j[0] == 2) right = "Còn " + (j[2] - jobP) + " trận  " + right;
+            else if (j[0] == 0) {
+                int left = j[2];
+                for (int k = 0; k < 5; k++) left -= (jobP >> k) & 1;
+                right = "Còn " + left + " món  " + right;
+            }
+        }
         g.drawString(right, w - 2, 1, Graphics.TOP | Graphics.RIGHT);
 
         if (toastTime > 0 && state != CUT) {
