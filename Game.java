@@ -387,6 +387,11 @@ public class Game extends GameCanvas implements Runnable {
     // ================================================================ bản đồ
 
     private void updateMap(int dt, int pr) {
+        if (reward != null) {
+            rewardT += dt;
+            if ((pr != 0 && rewardT > 900) || rewardT > 7000) reward = null;
+            return;
+        }
         if (contactCd > 0) contactCd -= dt;
         if (walkT > 0) walkT -= dt;
         if (pr != 0) {
@@ -765,11 +770,41 @@ public class Game extends GameCanvas implements Runnable {
 
     // ================================================================ nhiệm vụ
 
+    /** Nhiệm vụ kế tiếp trong chuỗi (bỏ qua việc đã xong hoặc ngoài giai đoạn truyện). */
+    private int nextQuest() {
+        for (int k = 0; k < Quests.ORDER.length; k++) {
+            int i = Quests.ORDER[k];
+            if (qs[i] != 3 && st >= Quests.Q[i][5] && st <= Quests.Q[i][6]) return i;
+        }
+        return -1;
+    }
+
+    private String[] reward; // bảng phần thưởng đang hiện
+    private int rewardT;
+
+    private void drawReward(Graphics g) {
+        int fh = font.getHeight(), bw = w * 3 / 4, bh = (reward.length + 1) * (fh + 3) + 14;
+        int x = (w - bw) / 2, y = (h - bh) / 2;
+        g.setColor(0x101040);
+        g.fillRoundRect(x, y, bw, bh, 12, 12);
+        g.setColor(0xFFDD33);
+        g.drawRoundRect(x, y, bw, bh, 12, 12);
+        g.setFont(font);
+        g.drawString("PHẦN THƯỞNG", w / 2, y + 6, Graphics.TOP | Graphics.HCENTER);
+        for (int i = 0; i < reward.length; i++) {
+            int t = rewardT - 250 * (i + 1);
+            if (t < 0) break;
+            int hop = t < 200 ? (200 - t) / 16 : 0; // nảy lên
+            g.setColor(t < 200 ? 0xFFFF88 : 0xFFFFFF);
+            g.drawString(reward[i], w / 2, y + 8 + (i + 1) * (fh + 3) + hop, Graphics.TOP | Graphics.HCENTER);
+        }
+    }
+
     private boolean qAvail(int i) {
         int[] q = Quests.Q[i];
         if (qs[i] != 0 || st < q[5] || st > q[6]) return false;
         if (i == 15 && qs[14] != 3) return false;
-        if (i > 37 && qs[i - 1] != 3) return false;
+        if (i < 14 || i > 16) return i == nextQuest();
         if (i == 14) {
             for (int k = 0; k < Quests.N; k++) {
                 if ((k < 14 || k > 16) && Quests.Q[k][5] <= 2 && Quests.Q[k][6] >= 2 && qs[k] != 3) return false;
@@ -867,6 +902,21 @@ public class Game extends GameCanvas implements Runnable {
     private void qTurnIn(int i) {
         int[] q = Quests.Q[i];
         qs[i] = 3;
+        String list = "";
+        if (q[8] > 0) list += "+" + (q[8] * 9 / 10) + " EXP\n";
+        if (q[7] > 0) list += "+" + q[7] + " vàng\n";
+        if (q[9] > 0) list += Items.NAME[q[9]] + " x1\n";
+        if (q[10] > 0) list += "Mảnh " + Items.NAME[q[10]] + " x" + q[11] + "\n";
+        if (q[12] > 0) list += "Thuốc x" + q[12] + "\n";
+        int lines = 0;
+        for (int k = 0; k < list.length(); k++) if (list.charAt(k) == '\n') lines++;
+        reward = new String[lines];
+        for (int k = 0; k < lines; k++) {
+            int e = list.indexOf('\n');
+            reward[k] = list.substring(0, e);
+            list = list.substring(e + 1);
+        }
+        rewardT = 0;
         gold += q[7];
         if (q[9] > 0) gear[q[9]]++;
         if (q[10] > 0) frag[q[10]] += q[11];
@@ -1012,10 +1062,8 @@ public class Game extends GameCanvas implements Runnable {
                 break;
             case L_NPC:
                 lTitle = Quests.GNAME[arg];
-                boolean shown = false;
                 for (int i = 0; i < Quests.N; i++) {
-                    if (Quests.Q[i][0] != arg || qs[i] == 3 || shown) continue;
-                    if (arg == 7 && (qs[i] != 0 || qAvail(i))) shown = true;
+                    if (Quests.Q[i][0] != arg || qs[i] == 3) continue;
                     if (qs[i] == 0 && qAvail(i)) add("[!] " + Quests.TITLE[i], true, i);
                     else if (qs[i] == 1) add("[..] " + Quests.TITLE[i] + " " + qProgress(i), true, i);
                     else if (qs[i] == 2) add("[?] " + Quests.TITLE[i] + " - nhận thưởng", true, i);
@@ -1323,7 +1371,12 @@ public class Game extends GameCanvas implements Runnable {
             nextLine();
         } else if (qs[id] == 2) {
             qTurnIn(id);
-            refresh();
+            int giver = Quests.Q[id][0];
+            state = MAP;
+            runScript(Story.S_T_VILL, MAP);
+            script = new String[] {Quests.GNAME[giver] + "|" + Quests.THANKS[giver]};
+            sp = 0;
+            nextLine();
         } else {
             toast(qInfo(id));
         }
@@ -2576,7 +2629,10 @@ public class Game extends GameCanvas implements Runnable {
         g.setFont(font);
         switch (state) {
             case TITLE: case LIST: drawList(g); break;
-            case MAP: drawMap(g); break;
+            case MAP:
+                drawMap(g);
+                if (reward != null) drawReward(g);
+                break;
             case MINI: mini.draw(g, getWidth(), getHeight()); break;
             case BATTLE: drawBattle(g); break;
             case CUT: drawCut(g); break;

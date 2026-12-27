@@ -54,9 +54,40 @@ public class Quests {
         {6, 6, 10, 0, 0, 2, 9, 200, 600, 0, 0, 0, 2},
         {6, 6, 20, 0, 0, 2, 9, 400, 1200, 0, 0, 0, 2},
         {6, 6, 30, 0, 0, 2, 9, 600, 1800, 0, 0, 0, 2},
-        {6, 6, 40, 0, 0, 2, 9, 800, 2400, 0, 0, 0, 2}
+        {6, 6, 40, 0, 0, 2, 9, 800, 2400, 0, 0, 0, 2},
+        // ---- Đánh chung thêm (41..55) ----
+        {0, 4, 1, 8, 3, 2, 2, 120, 300, 0, 0, 0, 1},
+        {0, 4, 1, 10, 3, 2, 2, 180, 550, 0, 0, 0, 2},
+        {0, 4, 1, 12, 3, 2, 2, 240, 800, 0, 0, 0, 3},
+        {1, 4, 2, 8, 3, 2, 4, 120, 300, 0, 0, 0, 1},
+        {1, 4, 2, 10, 3, 2, 4, 180, 550, 0, 0, 0, 2},
+        {1, 4, 2, 12, 3, 2, 4, 240, 800, 0, 0, 0, 3},
+        {2, 4, 3, 8, 3, 2, 4, 120, 300, 0, 0, 0, 1},
+        {2, 4, 3, 10, 3, 2, 4, 180, 550, 0, 0, 0, 2},
+        {2, 4, 3, 12, 3, 2, 4, 240, 800, 0, 0, 0, 3},
+        {3, 4, 4, 8, 3, 2, 4, 120, 300, 0, 0, 0, 1},
+        {3, 4, 4, 10, 3, 2, 4, 180, 550, 0, 0, 0, 2},
+        {3, 4, 4, 12, 3, 2, 4, 240, 800, 0, 0, 0, 3},
+        {4, 4, 5, 8, 3, 2, 4, 120, 300, 0, 0, 0, 1},
+        {4, 4, 5, 10, 3, 2, 4, 180, 550, 0, 0, 0, 2},
+        {4, 4, 5, 12, 3, 2, 4, 240, 800, 0, 0, 0, 3}
     };
     public static final int N = Q.length;
+
+    /** Thứ tự giao việc: mỗi lúc chỉ có một nhiệm vụ. */
+    public static final int[] ORDER = {0, 17, 25, 26, 24, 27, 28, 29, 30, 1, 18, 41, 37, 44, 32, 47, 33, 36, 31, 2, 19, 42, 45, 50, 48, 38, 35, 34, 3, 20, 43, 46, 51, 49, 53, 4, 21, 52, 39, 54, 5, 22, 55, 6, 23, 7, 8, 9, 10, 11, 12, 13, 40};
+
+    /** Lời cảm ơn khi trả nhiệm vụ, theo người giao. */
+    public static final String[] THANKS = {
+        "Cảm ơn cậu nhé, đi cùng cậu tớ yên tâm lắm. Cái này cho cậu!",
+        "Em làm rất tốt, thầy tự hào về em. Nhận lấy phần thưởng đi.",
+        "Thầy thay mặt cả trường cảm ơn em. Đây là chút quà.",
+        "Đỉnh quá! Không có cậu tớ chẳng biết xoay sao. Của cậu đây.",
+        "Vất vả cho cháu rồi. Khu này yên hơn hẳn, cầm lấy nhé.",
+        "Cảm ơn em, mọi người đỡ lo nhiều rồi. Chị gửi em cái này.",
+        "Ơn cậu quá! Nhà chẳng có gì nhiều, cậu nhận cho tôi vui.",
+        "Cháu đã giúp làng một việc lớn. Ta có phần thưởng cho cháu.",
+        "Tốt lắm! Bác không để cháu về tay không đâu."};
 
     public static final String[] STORY = {
         "Đám trẻ ra bãi tập bị quái đuổi chạy tán loạn.~Có em nào bị thương không ạ?~May là chưa. Cháu dẹp bãi tập giúp ta.~Cháu đi ngay ạ.",
@@ -99,7 +130,22 @@ public class Quests {
         "Tháp cổ lại rung chuyển, tầng 10 có tiếng gầm.~Cháu lên xem được không ạ?~Leo tới tầng 10 rồi về báo bác.~Cháu sẽ leo tới.",
         "Tháp cổ lại rung chuyển, tầng 20 có tiếng gầm.~Cháu lên xem được không ạ?~Leo tới tầng 20 rồi về báo bác.~Cháu sẽ leo tới.",
         "Tháp cổ lại rung chuyển, tầng 30 có tiếng gầm.~Cháu lên xem được không ạ?~Leo tới tầng 30 rồi về báo bác.~Cháu sẽ leo tới.",
-        "Tháp cổ lại rung chuyển, tầng 40 có tiếng gầm.~Cháu lên xem được không ạ?~Leo tới tầng 40 rồi về báo bác.~Cháu sẽ leo tới."
+        "Tháp cổ lại rung chuyển, tầng 40 có tiếng gầm.~Cháu lên xem được không ạ?~Leo tới tầng 40 rồi về báo bác.~Cháu sẽ leo tới.",
+        "Tớ vừa nghĩ ra cách đỡ đòn mới, thử cùng tớ nhé?~Được, cậu muốn tập ở đâu?~Đâu có quái thì mình tới đó.~Đi thôi, tớ yểm trợ cậu.",
+        "Dạo này cậu khác hẳn, không còn run nữa.~Vì có người tin tớ mà.~Vậy cho tớ xem cậu tiến bộ tới đâu.~Đứng cạnh tớ rồi sẽ thấy.",
+        "Nếu một ngày tớ không đỡ nổi nữa thì sao?~Lúc đó đến lượt tớ chắn cho cậu.~Hứa đấy nhé. Giờ tập tiếp nào.~Tớ hứa.",
+        "Lớp mình chỉ còn em dám ra trận. Để thầy kèm thêm.~Em sợ làm thầy vướng tay.~Trò giỏi là thầy vui. Đi nào.~Vâng thưa thầy.",
+        "Em hay lao lên quá sớm, phải học cách chờ.~Chờ đến lúc nào ạ?~Đánh cùng thầy rồi em sẽ tự hiểu.~Em xin theo thầy.",
+        "Đây là bài kiểm tra cuối của thầy dành cho em.~Đề bài là gì ạ?~Bảo vệ được người đứng cạnh mình.~Em sẽ làm được.",
+        "Thầy già rồi nhưng vẫn muốn góp một tay.~Thầy đi đường xa được không ạ?~Đừng coi thường thầy. Ta đi thôi.~Em đi trước mở đường.",
+        "Sức mạnh trong em lớn hơn em tưởng.~Em vẫn chưa điều khiển được nó.~Thầy sẽ quan sát em qua vài trận.~Em sẽ cố hết sức.",
+        "Ngôi trường cần một người kế tục ý chí bảo vệ.~Thầy nói em ạ?~Cứ chiến đấu bên thầy rồi trả lời.~Vâng, em sẵn sàng.",
+        "Ê, hôm trước cậu bỏ tớ đi đánh một mình đấy!~Xin lỗi, tại gấp quá.~Đền bằng cách dẫn tớ đi vài trận đi.~Được, đi luôn.",
+        "Tớ luyện được chiêu mới rồi, ngầu lắm.~Ngầu hay là chỉ hô to?~Ra trận rồi biết ai hơn ai!~Thua thì bao chè nhé.",
+        "Mẹ tớ bảo đi với cậu là yên tâm.~Cô nói quá rồi.~Đừng khiêm tốn, sát cánh tiếp nào.~Ừ, cùng về an toàn.",
+        "Ca đêm nay chú cần một người nhanh mắt.~Cháu đi được ạ.~Bám sát chú, không tự ý xông lên.~Cháu rõ.",
+        "Có tin quái tụ thành bầy quanh đường lớn.~Mình chặn chúng trước khi vào làng chứ ạ?~Đúng. Chú cháu ta đi quét một vòng.~Cháu sẵn sàng.",
+        "Cháu đánh chắc tay hơn nhiều lính mới của chú.~Chú dạy cháu thêm đi ạ.~Vừa tuần vừa dạy. Đi thôi.~Vâng ạ."
     };
 
     public static final String[] TITLE = {
@@ -109,7 +155,8 @@ public class Quests {
         "Sắt vụn", "Mảnh khiên", "Mảnh áo choàng", "Phế liệu nhà máy", "Vỏ sò quý", "Tinh thể băng", "Gom vật liệu",
         "Cùng luyện với Bạn học", "Cùng luyện với Hoa", "Cùng luyện với GVCN", "Cùng luyện với Hiệu trưởng", "Cùng luyện với Cảnh sát",
         "Thuốc cho trạm y tế", "Dọn dẹp làng", "Hàng siêu thị", "Bạn học nhờ vả", "Tuần tra đồn cảnh sát",
-        "Thử sức ở Tháp", "Đấu trường", "Rèn luyện cùng y tá","Tháp thử thách tầng 10", "Tháp thử thách tầng 20", "Tháp thử thách tầng 30", "Tháp thử thách tầng 40"};
+        "Thử sức ở Tháp", "Đấu trường", "Rèn luyện cùng y tá","Tháp thử thách tầng 10", "Tháp thử thách tầng 20", "Tháp thử thách tầng 30", "Tháp thử thách tầng 40",
+        "Sát cánh cùng Hoa 1", "Sát cánh cùng Hoa 2", "Sát cánh cùng Hoa 3", "Sát cánh cùng GVCN 1", "Sát cánh cùng GVCN 2", "Sát cánh cùng GVCN 3", "Sát cánh cùng Hiệu trưởng 1", "Sát cánh cùng Hiệu trưởng 2", "Sát cánh cùng Hiệu trưởng 3", "Sát cánh cùng Bạn học 1", "Sát cánh cùng Bạn học 2", "Sát cánh cùng Bạn học 3", "Sát cánh cùng Cảnh sát 1", "Sát cánh cùng Cảnh sát 2", "Sát cánh cùng Cảnh sát 3"};
 
     public static final String[] DESC = {
         "Thắng các trận đánh quái ở Bãi luyện tập.", "Thắng các trận đánh quái ở Con đê.", "Thắng các trận đánh quái ở Rừng rậm.", "Thắng các trận đánh quái ở Trường học.",
@@ -134,5 +181,6 @@ public class Quests {
         "Thắng các trận đánh quái ở Trạm y tế để lấy thuốc.", "Thắng các trận đánh quái bất kỳ cho làng yên ổn.",
         "Thắng các trận đánh quái ở Siêu thị.", "Thắng các trận đánh quái ở Trường học giúp tôi.", "Thắng các trận đánh quái ở Đồn cảnh sát.",
         "Lên đến tầng 5 của Tháp thử thách.", "Thắng các trận ở Đấu trường.",
-        "Rèn luyện thêm 2 cấp rồi báo lại chị.","Lên đến tầng 10 của Tháp thử thách.", "Lên đến tầng 20 của Tháp thử thách.", "Lên đến tầng 30 của Tháp thử thách.", "Lên đến tầng 40 của Tháp thử thách."};
+        "Rèn luyện thêm 2 cấp rồi báo lại chị.","Lên đến tầng 10 của Tháp thử thách.", "Lên đến tầng 20 của Tháp thử thách.", "Lên đến tầng 30 của Tháp thử thách.", "Lên đến tầng 40 của Tháp thử thách.",
+        "Hoa đi cùng bạn đánh quái.", "Hoa đi cùng bạn đánh quái.", "Hoa đi cùng bạn đánh quái.", "GVCN đi cùng bạn đánh quái.", "GVCN đi cùng bạn đánh quái.", "GVCN đi cùng bạn đánh quái.", "Hiệu trưởng đi cùng bạn đánh quái.", "Hiệu trưởng đi cùng bạn đánh quái.", "Hiệu trưởng đi cùng bạn đánh quái.", "Bạn học đi cùng bạn đánh quái.", "Bạn học đi cùng bạn đánh quái.", "Bạn học đi cùng bạn đánh quái.", "Cảnh sát đi cùng bạn đánh quái.", "Cảnh sát đi cùng bạn đánh quái.", "Cảnh sát đi cùng bạn đánh quái."};
 }

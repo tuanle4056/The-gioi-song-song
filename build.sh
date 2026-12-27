@@ -102,6 +102,8 @@ STUB
 cat > $S/Graphics.java <<'STUB'
 package javax.microedition.lcdui;
 public class Graphics {
+    public void fillRoundRect(int x, int y, int w, int h, int a, int b) {}
+    public void drawRoundRect(int x, int y, int w, int h, int a, int b) {}
     public int getClipWidth() { return 0; }
     public void drawRGB(int[] p, int o, int s, int x, int y, int w, int h, boolean a) {}
     public static final int HCENTER = 1, VCENTER = 2, LEFT = 4, RIGHT = 8, TOP = 16, BOTTOM = 32, BASELINE = 64;
