@@ -3,7 +3,7 @@
  * Công thức quái thường (cấp L): HP = 30 + 10L, ATK = 3 + 2L, DEF = L, EXP = 8 + 4L.
  * Quái đặc biệt, tướng lĩnh, Yêu Vương có chiêu riêng và hồi chiêu như nhân vật.
  *
- * rigged = trận "ép thua": quái không thể bị hạ (máu không xuống dưới 70%), cuối cùng đội phải gục.
+ * rigged = trận "ép thua": quái không thể bị hạ (máu không xuống dưới 10%), cuối cùng đội phải gục.
  * boss: 0 = quái thường trên bản đồ, 1-19 = trận cốt truyện (xem group()), 100 = đợt quái trong kịch bản.
  */
 public class Monster {

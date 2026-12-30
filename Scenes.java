@@ -159,18 +159,11 @@ public class Scenes {
             if (bg != null) g.drawImage(bg, -8, -6, TL);
             Image s = sprite(55);
             int k = Math.max(0, 2200 - t);
-            if (s != null) g.drawImage(s, 101 - 8 - k / 22, 74 - 6 - k / 110 - (k > 0 ? (t / 130 % 2) * 3 : 0), TL);
+            if (s != null) g.drawImage(s, 101 - 8 - k / 22, 67 - 6 - k / 110 - (k > 0 ? (t / 130 % 2) * 3 : 0), TL);
             rain(g, w, h, t);
-        } else if (id == 18) { // clip trên đê, chuyển khung mờ dần cho mượt
-            int f = Math.min(15, t / 600), a = (t % 600) * 255 / 600;
-            Image im = scene(57 + f);
-            int top = (h - 180) / 2;
-            if (im != null) g.drawImage(im, 0, top, TL);
-            if (f < 15 && a > 20) {
-                Image nx = sprite(58 + f);
-                if (nx != null) blendAt(g, grab(nx, 320, 180), 320, 180, top, a);
-            }
-            rain(g, w, h, t);
+        } else if (id == 18) { // clip Hoa hy sinh trên đê: 16 khung, mỗi khung 0,8 giây
+            Image im = scene(57 + Math.min(15, t / 800));
+            if (im != null) g.drawImage(im, (w - im.getWidth()) / 2, (h - im.getHeight()) / 2, TL);
         } else if (id == 19) {
             pan(g, scene(56), w, h, t, 0);
         } else if (id == 5) {
@@ -238,6 +231,22 @@ public class Scenes {
         }
     }
 
+    /** Cảnh có người đứng ở nửa dưới: đưa khung thoại lên trên. */
+    public static boolean topBox(int img) {
+        return img >= 13 && img <= 16;
+    }
+
+    private static int[] glass;
+
+    /** Khung thoại trong suốt, chỉ ám chút màu xanh đậm. */
+    public static void glassBox(Graphics g, int y, int w, int bh) {
+        if (glass == null || glass.length != w * 8) {
+            glass = new int[w * 8];
+            for (int i = 0; i < glass.length; i++) glass[i] = 0x50000030;
+        }
+        for (int k = 0; k < bh; k += 8) g.drawRGB(glass, 0, w, 0, y + k, w, Math.min(8, bh - k), true);
+    }
+
     /** Chân dung 80x80 đặt ngay trên góc trái khung thoại. */
     public static void portrait(Graphics g, String name, String text, int img, int boxY) {
         int n = -1;
@@ -264,7 +273,9 @@ public class Scenes {
         }
         if (face == null) return;
         int y = Math.max(0, boxY - 80);
-        g.drawImage(face, name.equals("Tuấn") ? g.getClipWidth() - 84 : 4, y, TL);
+        int x = name.equals("Tuấn") ? g.getClipWidth() - 84 : 4;
+        if (topBox(img)) x = g.getClipWidth() * 3 / 10; // dưới khung, giữa sân trống
+        g.drawImage(face, x, y, TL);
     }
 
     public static int[] grab(Image im, int w, int h) {

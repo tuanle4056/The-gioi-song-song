@@ -2403,8 +2403,8 @@ public class Game extends GameCanvas implements Runnable {
         Monster f = foes[i];
         f.hp -= d;
         int floor = 0;
-        if (f.boss == 6 && !love) floor = f.maxHp * 85 / 100;  // Yêu Vương Khổng Lồ: chưa có Sức Mạnh Tình Yêu thì không hạ được
-        else if (f.rigged) floor = f.maxHp * 70 / 100;         // trận ép thua
+        if (f.boss == 6 && !love) floor = f.maxHp / 10;        // Yêu Vương Khổng Lồ: chưa có Sức Mạnh Tình Yêu thì không hạ được
+        else if (f.rigged) floor = f.maxHp / 10;          // trận ép thua: còn 1/10 thì giữ
         if (floor > 0 && f.hp < floor) f.hp = floor;
         if (f.hp < 0) f.hp = 0;
         floatFoe(i, "-" + d, 0xFFFFFF);
@@ -3146,7 +3146,7 @@ public class Game extends GameCanvas implements Runnable {
     private void drawCut(Graphics g) {
         if (cutImg > 0) {
             Scenes.draw(g, cutImg, w, h, imgT);
-            if ((cutImg == 7 && imgT < 3600) || (cutImg == 18 && imgT < 9600)) return; // chiếu hết clip mới hiện chữ
+            if ((cutImg == 7 && imgT < 3600) || (cutImg == 18 && imgT < 12800)) return; // chiếu hết clip mới hiện chữ
         } else if (cutBg == 1) {
             g.setColor(0x000000);
             g.fillRect(0, 0, w, h);
@@ -3158,24 +3158,28 @@ public class Game extends GameCanvas implements Runnable {
         int fh = font.getHeight();
         int bh = Math.max(fh * 5 + 10, h * 40 / 100);
         if (cutImg > 0) bh = Math.max(84, fh * 5 + 8);
-        int by = h - bh;
-        g.setColor(0x000020);
-        g.fillRect(0, by, w, bh);
+        boolean top = Scenes.topBox(cutImg);
+        int by = top ? 0 : h - bh;
+        Scenes.glassBox(g, by, w, bh);
         g.setColor(0xCCCCFF);
         g.drawRect(2, by + 2, w - 5, bh - 5);
         int y = by + 6;
         if (cutName.length() > 0) {
+            g.setColor(0x000000);
+            g.drawString(cutName, 9, y + 1, TL);
             g.setColor(0xFFDD33);
             g.drawString(cutName, 8, y, TL);
             y += fh + 2;
         }
+        g.setColor(0x000000); // viền bóng để chữ rõ trên nền trong suốt
+        drawWrapped(g, cutText, 9, y + 1, w - 18);
         g.setColor(0xFFFFFF);
         drawWrapped(g, cutText, 8, y, w - 18);
         if (((tick / 300) & 1) == 0) {
             g.setColor(0xFFDD33);
-            g.fillTriangle(w - 18, h - 14, w - 10, h - 14, w - 14, h - 8);
+            g.fillTriangle(w - 18, by + bh - 14, w - 10, by + bh - 14, w - 14, by + bh - 8);
         }
-        Scenes.portrait(g, cutName, cutText, cutImg, by);
+        Scenes.portrait(g, cutName, cutText, cutImg, top ? bh + 80 : by);
         if (flashT > 0 && ((flashT / 70) & 1) == 0) {
             g.setColor(0xFFFFFF);
             g.fillRect(0, 0, w, h);
