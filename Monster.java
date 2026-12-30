@@ -15,7 +15,7 @@ public class Monster {
     public int skill, skillCd, cdLeft;
     public int bleedLeft, bleedDmg;
     public boolean rigged;
-    public static int lairLv = 25;
+    public static int lairLv = 25, yvLv = 25;
 
     // tên quái theo bản đồ (0 phố, 1 trường, 2 bãi tập, 3 đê, 4 rừng, 5 hang, 6 làng, 7 đồn, 8 trạm y tế, 9 siêu thị,
     // 10 nghĩa địa, 11 đầm lầy, 12 chợ, 13 nhà máy, 14 hầm mỏ, 15 bờ biển, 16 núi tuyết)
@@ -169,7 +169,7 @@ public class Monster {
                 break;
             }
             case 19: {
-                Monster m = big("Yêu Vương", 25, 20, 12, 0, 0x990022, 70);
+                Monster m = big("Yêu Vương", yvLv, 20, 12, 0, 0x990022, 70);
                 m.rigged = true; m.hits = 2; m.sk(SK_HEAVY, "Hắc ám", 3);
                 a = new Monster[] {m};
                 break;

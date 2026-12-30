@@ -179,6 +179,7 @@ public class Story {
         {
             "@qdone:15",
             "Hiệu trưởng|Tốt lắm, Tuấn. Thầy rất mừng khi thấy em tiến bộ như vậy...",
+            "@img:12",
             "|Bỗng tiếng chuông báo động vang lên khắp sân trường. Bọn quái tổng tấn công!",
             "|Tất cả mọi người cùng chống trả. Mỗi cặp giữ một mũi trận.",
             "GVCN|Hiệu trưởng, chúng ta giữ cánh trái! [Bạn điều khiển GVCN và Hiệu trưởng]",
@@ -188,6 +189,7 @@ public class Story {
         // 10 - Hiệu trưởng + GVCN (trận 2)
         {
             "@heal:25",
+            "@img:12",
             "|Đợt quái thứ hai ập đến cánh trái.",
             "@team:3:2",
             "@wave:0:3:" + S_AS3 + ":2"
@@ -195,6 +197,7 @@ public class Story {
         // 11 - Tuấn + Hoa (trận 1)
         {
             "@heal:25",
+            "@img:12",
             "|Cánh giữa, Tuấn và Hoa cùng chống trả.",
             "Hoa|Tuấn, cậu ở bên tớ nhé! [Bạn điều khiển Tuấn và Hoa]",
             "@team:0:1",
@@ -203,6 +206,7 @@ public class Story {
         // 12 - Tuấn + Hoa (trận 2)
         {
             "@heal:25",
+            "@img:12",
             "|Quái vật vẫn tiếp tục kéo đến.",
             "@team:0:1",
             "@wave:0:3:" + S_AS5 + ":2"
@@ -210,6 +214,7 @@ public class Story {
         // 13 - Bạn học + Cảnh sát (trận 1)
         {
             "@heal:25",
+            "@img:12",
             "|Ở cánh phải, Bạn học và Cảnh sát đang chống đỡ. [Bạn điều khiển Bạn học và Cảnh sát]",
             "@team:4:5",
             "@wave:0:2:" + S_AS6 + ":2"
@@ -217,6 +222,7 @@ public class Story {
         // 14 - Bạn học + Cảnh sát (trận 2)
         {
             "@heal:25",
+            "@img:12",
             "|Cánh phải bị dồn ép, nhưng họ vẫn giữ được.",
             "@team:4:5",
             "@wave:0:3:" + S_AS7 + ":2"
@@ -224,6 +230,7 @@ public class Story {
         // 15 - YÊU VƯƠNG xuất hiện, bốn người cùng đánh nhưng thua
         {
             "@heal:30",
+            "@img:13",
             "|Đúng lúc ấy, mặt đất rung chuyển. Yêu Vương xuất hiện!",
             "Yêu Vương|Hahaha! Người trong lời tiên tri đâu? Ra đây cho ta xem mặt!",
             "GVCN|Hiệu trưởng, Hoa, Cảnh sát, cùng xông lên chặn hắn lại! [Bạn điều khiển GVCN, Hiệu trưởng, Hoa, Cảnh sát]",
@@ -232,14 +239,21 @@ public class Story {
         },
         // 16 - Yêu Vương áp đảo, Tuấn bỏ chạy
         {
+            "@img:16",
             "|Sức mạnh của Yêu Vương quá vượt trội. Mọi người chùn bước, tổn thất nặng nề.",
             "@heal:100",
+            "@img:14",
             "|Mọi người ngoái nhìn Tuấn với tia hy vọng cuối cùng.",
             "Tuấn|(Chân mình... không nhấc nổi... Mình sợ quá...)",
+            "@img:15",
             "|Tuấn quay lưng bỏ chạy.",
+            "@img:0",
+            "@map:6:28:12",
+            "@bg:0",
             "|Mọi người kịp rút lui, nhưng không còn đặt hy vọng vào Tuấn nữa.",
             "GVCN|Chúng ta sẽ chuẩn bị lực lượng trong một tháng, rồi dồn tổng lực đánh vào sào huyệt Yêu Vương. Tuấn, em đi cùng hay không tùy em.",
             "Tuấn|...",
+            "@img:0",
             "|Mọi người chia nhau đi tập hợp nhân lực. Tuấn lủi thủi đi về một mình trên con đê.",
             "@leave",
             "@st:3",
@@ -249,22 +263,17 @@ public class Story {
         },
         // 17 - CON ĐÊ: Hoa hy sinh, đám tang, quyết tâm
         {
+            "@img:17",
             "|Hoa chạy đuổi theo Tuấn trên con đê.",
             "Hoa|Tuấn! Đợi đã! Đừng nản lòng, ai cũng sợ cả. Quan trọng là...",
-            "|Bỗng sau lưng Tuấn, một con yêu quái lao ra, đâm kiếm thẳng về phía cậu.",
-            "Hoa|Cẩn thận!",
-            "|Hoa giật mạnh Tuấn để tránh nhát đâm, nhưng chính cô lại bị đâm trúng.",
-            "|Hoa nằm trong vòng tay Tuấn, nhìn cậu yếu ớt, đưa tay chạm lên má cậu rồi nhắm mắt buông tay.",
-            "Tuấn|Hoa... Hoa ơi!",
-            "|Hai lần liên tiếp cậu không dám bảo vệ cô. Lần này cô đã hy sinh vì cậu.",
-            "@flash",
-            "@flash",
-            "|Sức mạnh của Tuấn bộc phát, đánh tan con yêu quái trong chớp mắt.",
+            "@img:18",
             "|Rồi Tuấn ngồi ôm Hoa mà khóc.",
             "@bg:1",
+            "@img:19",
             "|Ngày hôm sau, tại đám tang của Hoa, GVCN, các bạn học và mọi người đến viếng thăm.",
             "|Tuấn đứng sau cùng, lặng lẽ khóc, răng nghiến chặt, tay nắm chặt, rồi quay đi.",
             "Tuấn|Mình sẽ đánh bại Yêu Vương. Vì Hoa... vì tất cả những người đã ngã xuống.",
+            "@img:0",
             "|Từ hôm đó, Tuấn miệt mài luyện tập, bất kể ngày đêm, mưa nắng sương gió.",
                         "@st:4",
             "@map:6:28:12",

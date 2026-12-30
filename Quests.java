@@ -75,7 +75,7 @@ public class Quests {
     public static final int N = Q.length;
 
     /** Thứ tự giao việc: mỗi lúc chỉ có một nhiệm vụ. */
-    public static final int[] ORDER = {0, 17, 25, 26, 24, 27, 28, 29, 30, 1, 18, 41, 37, 44, 32, 47, 33, 36, 31, 2, 19, 42, 45, 50, 48, 38, 35, 34, 3, 20, 43, 46, 51, 49, 53, 4, 21, 52, 39, 54, 5, 22, 55, 6, 23, 7, 8, 9, 10, 11, 12, 13, 40};
+    public static final int[] ORDER = {0, 17, 25, 26, 24, 27, 28, 29, 30, 34, 1, 18, 41, 44, 32, 47, 33, 36, 31, 2, 37, 19, 42, 45, 50, 48, 35, 3, 20, 43, 38, 46, 51, 49, 53, 4, 21, 52, 54, 5, 22, 39, 55, 6, 23, 7, 8, 9, 10, 11, 12, 13, 40};
 
     /** Lời cảm ơn khi trả nhiệm vụ, theo người giao. */
     public static final String[] THANKS = {

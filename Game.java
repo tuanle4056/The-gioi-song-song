@@ -737,7 +737,7 @@ public class Game extends GameCanvas implements Runnable {
             if (j[0] == 0) for (int k = 0; k < 5; k++) n += (jobP >> k) & 1;
             toast(Jobs.TITLE[jobI] + " " + n + "/" + j[2]);
         } else {
-            int g = 60 + jobI * 20, exp = 80 + tuan.lv * 15;
+            int g = (60 + jobI * 20) * 3 / 4, exp = 80 + tuan.lv * 15;
             gold += g;
             shareExp(exp * 9 / 10);
             jobS = 0;
@@ -936,7 +936,7 @@ public class Game extends GameCanvas implements Runnable {
         qs[i] = 3;
         String list = "";
         if (q[8] > 0) list += "+" + (q[8] * 9 / 10) + " EXP\n";
-        if (q[7] > 0) list += "+" + q[7] + " vàng\n";
+        if (q[7] > 0) list += "+" + (q[7] * 3 / 4) + " vàng\n";
         if (q[9] > 0) list += Items.NAME[q[9]] + " x1\n";
         if (q[10] > 0) list += "Mảnh " + Items.NAME[q[10]] + " x" + q[11] + "\n";
         if (q[12] > 0) list += "Thuốc x" + q[12] + "\n";
@@ -949,7 +949,7 @@ public class Game extends GameCanvas implements Runnable {
             list = list.substring(e + 1);
         }
         rewardT = 0;
-        gold += q[7];
+        gold += q[7] * 3 / 4;
         if (q[9] > 0) gear[q[9]]++;
         if (q[10] > 0) frag[q[10]] += q[11];
         potions += q[12];
@@ -1807,6 +1807,8 @@ public class Game extends GameCanvas implements Runnable {
             rType = 0;
             rA = toInt(a[1]);
             Monster.lairLv = tuan.lv;
+            // Yêu Vương ở sân trường: cấp trung bình của bốn người cộng 10
+            Monster.yvLv = (roster[3].lv + roster[2].lv + roster[1].lv + roster[5].lv) / 4 + 10;
             startBattle(Monster.group(rA), toInt(a[2]), a.length > 3 ? toInt(a[3]) : 0);
         } else if (cmd.equals("wave")) {
             script = null;
@@ -3144,7 +3146,7 @@ public class Game extends GameCanvas implements Runnable {
     private void drawCut(Graphics g) {
         if (cutImg > 0) {
             Scenes.draw(g, cutImg, w, h, imgT);
-            if (cutImg == 7 && imgT < 3600) return; // chiếu hết clip mới hiện chữ
+            if ((cutImg == 7 && imgT < 3600) || (cutImg == 18 && imgT < 9600)) return; // chiếu hết clip mới hiện chữ
         } else if (cutBg == 1) {
             g.setColor(0x000000);
             g.fillRect(0, 0, w, h);
@@ -3197,7 +3199,12 @@ public class Game extends GameCanvas implements Runnable {
         int cx = o[0], base = o[1], top = base - s;
         int human = Sprites.humanFor(f.name);
         int bob = ((tick / 450) + i) & 1;
-        Image im = human >= 0 ? Sprites.personFight(human, s * 2 / 3, s, false) : Sprites.monster(f.name, f.color, s);
+        Image art = Scenes.foe(f.name);
+        if (art != null) {
+            s = art.getHeight();
+            top = base - s;
+        }
+        Image im = art != null ? art : human >= 0 ? Sprites.personFight(human, s * 2 / 3, s, false) : Sprites.monster(f.name, f.color, s);
         if (im != null) {
             // côn đồ quay mặt sang phải (về phía đội ta)
             g.drawImage(im, cx - im.getWidth() / 2, top - bob, TL);
