@@ -68,6 +68,61 @@ public class Scenes {
         return extra;
     }
 
+    private static int[] ghostSrc, ghostOut;
+    private static Image ghostOf;
+
+    /** Vẽ nhân vật đã tách nền với độ đậm a (0..255). */
+    private static void ghost(Graphics g, Image im, int x, int y, int a) {
+        int iw = im.getWidth(), ih = im.getHeight();
+        if (ghostOf != im) {
+            ghostSrc = new int[iw * ih];
+            im.getRGB(ghostSrc, 0, iw, 0, 0, iw, ih);
+            ghostOut = new int[iw * ih];
+            ghostOf = im;
+        }
+        for (int i = 0; i < ghostSrc.length; i++) {
+            int p = ghostSrc[i];
+            ghostOut[i] = (p & 0x00FFFFFF) | (((p >>> 24) * a / 255) << 24);
+        }
+        g.drawRGB(ghostOut, 0, iw, x, y, iw, ih, true);
+    }
+
+    private static void firefly(Graphics g, int w, int h, int t) {
+        for (int i = 0; i < 26; i++) {
+            int x = (i * 97 + t / (30 + i % 5 * 8)) % w;
+            int y = (i * 61 + Math.abs((t / 60 + i * 13) % 40 - 20)) % h;
+            int blink = (t / 220 + i) % 5;
+            if (blink == 0) continue;
+            g.setColor(blink > 2 ? 0xFFFFBB : 0xBBAA55);
+            g.fillRect(x, y, 2, 2);
+            if (blink == 4) {
+                g.drawLine(x - 2, y + 1, x + 3, y + 1);
+                g.drawLine(x + 1, y - 2, x + 1, y + 3);
+            }
+        }
+    }
+
+    private static void petals(Graphics g, int w, int h, int t) {
+        g.setColor(0xFFC0D8);
+        for (int i = 0; i < 20; i++) {
+            int x = (i * 67 + t / 40 + Math.abs((t / 90 + i * 7) % 20 - 10)) % w;
+            int y = (i * 41 + t / (18 + i % 4 * 5)) % h;
+            g.fillRect(x, y, 3, 2);
+        }
+    }
+
+    private static void aura(Graphics g, int cx, int foot, int t) {
+        for (int i = 0; i < 34; i++) {
+            int up = (t / 8 + i * 29) % 120;
+            int x = cx + (i * 17 % 57) - 28 + ((t / 90 + i) % 3 - 1);
+            g.setColor((i & 1) == 0 ? 0xFFF4A0 : 0xFFCC33);
+            g.drawLine(x, foot - up, x, foot - up - 4 - i % 5);
+        }
+        int r = 34 + (t / 100 % 6);
+        g.setColor(0xFFDD55);
+        g.drawArc(cx - r, foot - 8, r * 2, 14, 0, 360);
+    }
+
     /** Đàn quái vỗ cánh bay lượn. */
     private static void fly(Graphics g, int w, int h, int t) {
         g.setColor(0x1A0E16);
@@ -112,7 +167,7 @@ public class Scenes {
 
     /** Hình toàn thân của tướng và Yêu Vương trong trận; null nếu là quái khác. */
     public static Image foe(String name) {
-        String[] names = {"Tướng Thiết Giáp", "Tướng Độc Nhện", "Tướng Hỏa Long", "Tướng Ảnh Ma", "Yêu Vương", "Yêu Vương Khổng Lồ"};
+        String[] names = {"Tướng Thiết Giáp", "Tướng Độc Xà", "Tướng Hỏa Long", "Tướng Ảnh Ma", "Yêu Vương", "Yêu Vương Khổng Lồ"};
         for (int i = 0; i < 6; i++) {
             if (!names[i].equals(name)) continue;
             if (foeArt[i] == null) foeArt[i] = load(73 + i);
@@ -121,11 +176,52 @@ public class Scenes {
         return null;
     }
 
+    /** Ảnh nền màn "HẾT" và hình Yêu Vương cỡ lớn ở màn kết. */
+    public static Image endBack() {
+        return scene(81);
+    }
+
+    public static Image endBoss() {
+        return sprite(84);
+    }
+
+    public static void fadeIn(Graphics g, Image im, int x, int y, int a) {
+        ghost(g, im, x, y, a);
+    }
+
     /** id: 1 đầu game, 2 bị vây, 3 GVCN, 4 Hoa khóc, 5 đi trên hè, 7 xe tải. t = ms từ lúc hiện cảnh. */
     public static void draw(Graphics g, int id, int w, int h, int t) {
         g.setColor(0x000000);
         g.fillRect(0, 0, w, h);
-        if (id == 12) { // quái tổng tấn công
+        if (id == 20 || id == 21) { // không gian tinh thần: Hoa hiện dần / tan biến
+            Image bg = scene(79);
+            if (bg != null) g.drawImage(bg, (w - 320) / 2, (h - 240) / 2, TL);
+            int a = id == 20 ? Math.min(255, t / 12) : Math.max(0, 255 - t / 12);
+            Image s = sprite(80);
+            if (s != null && a > 0) ghost(g, s, (w - 320) / 2 + 50, (h - 240) / 2 + 42 + (t / 500 % 2), a);
+            firefly(g, w, h, t);
+        } else if (id == 22 || id == 26) { // gif6: 22 = xe lao tới, 26 = né xe rồi hoàn hồn
+            int f = id == 22 ? Math.min(1, t / 700) : Math.min(8, 2 + t / 350);
+            Image im = scene(85 + f);
+            int q = (id == 26 && f <= 4) ? (t / 45 % 3 - 1) * 4 : 0;
+            if (im != null) g.drawImage(im, (w - im.getWidth()) / 2 + q, (h - im.getHeight()) / 2 - q, TL);
+        } else if (id == 23) {
+            pan(g, scene(81), w, h, t, 0);
+            petals(g, w, h, t);
+        } else if (id == 24) { // hào quang quanh Tuấn
+            pan(g, scene(82), w, h, 0, 0);
+            aura(g, w * 67 / 100 - 2, h * 89 / 100, t);
+        } else if (id == 25) { // Yêu Vương gục ngã
+            pan(g, scene(83), w, h, t, 0);
+            if (t < 900) {
+                if (t / 90 % 2 == 0 && t < 360) {
+                    g.setColor(0xFFFFFF);
+                    g.fillRect(0, 0, w, h);
+                }
+            }
+            light(g, w, h, t + 500);
+            aura(g, w * 59 / 100, h * 90 / 100, t);
+        } else if (id == 12) { // quái tổng tấn công
             pan(g, scene(47), w, h, t, 0);
             fly(g, w, h, t);
             light(g, w, h, t);
@@ -233,7 +329,7 @@ public class Scenes {
 
     /** Cảnh có người đứng ở nửa dưới: đưa khung thoại lên trên. */
     public static boolean topBox(int img) {
-        return img >= 13 && img <= 16;
+        return (img >= 13 && img <= 16) || (img >= 23 && img <= 25);
     }
 
     private static int[] glass;
@@ -262,7 +358,7 @@ public class Scenes {
         else if (name.equals("Bạn học")) n = 30;
         else if (name.equals("Hiệu trưởng")) n = 31;
         else if (name.equals("Tướng Thiết Giáp")) n = 32;
-        else if (name.equals("Tướng Độc Nhện")) n = 33;
+        else if (name.equals("Tướng Độc Xà")) n = 33;
         else if (name.equals("Tướng Hỏa Long")) n = 34;
         else if (name.equals("Tướng Ảnh Ma")) n = 35;
         else if (name.equals("Yêu Vương")) n = bigBoss ? 37 : 36;
@@ -274,7 +370,8 @@ public class Scenes {
         if (face == null) return;
         int y = Math.max(0, boxY - 80);
         int x = name.equals("Tuấn") ? g.getClipWidth() - 84 : 4;
-        if (topBox(img)) x = g.getClipWidth() * 3 / 10; // dưới khung, giữa sân trống
+        if (img == 23) x = g.getClipWidth() - 84;
+        else if (topBox(img)) x = g.getClipWidth() * 3 / 10; // dưới khung, giữa sân trống
         g.drawImage(face, x, y, TL);
     }
 

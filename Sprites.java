@@ -185,7 +185,7 @@ public class Sprites {
     /** Chọn kiểu hình theo tên quái. */
     public static int artFor(String n) {
         if (has(n, "Thiết Giáp")) return 7;
-        if (has(n, "Độc Nhện")) return 1;
+        if (has(n, "Độc Xà")) return 1;
         if (has(n, "Hỏa Long")) return 8;
         if (has(n, "Ảnh Ma")) return 5;
         if (has(n, "Yêu Vương")) return 6;

@@ -187,11 +187,11 @@ public class Monster {
         Monster m;
         switch (id) {
             case 1: m = big("Tướng Thiết Giáp", 48, 85, 12, 400, 0x8899AA, 60); m.sk(SK_HEAVY, "Đập khiên", 2); break;
-            case 2: m = big("Tướng Độc Nhện", 50, 95, 12, 450, 0x44AA55, 62); m.sk(SK_STUN, "Phun tơ độc", 3); break;
+            case 2: m = big("Tướng Độc Xà", 50, 95, 12, 450, 0x44AA55, 62); m.sk(SK_STUN, "Phun nọc độc", 3); break;
             case 3: m = big("Tướng Hỏa Long", 52, 100, 12, 500, 0xDD5522, 66); m.sk(SK_HEAVY, "Hỏa cầu", 3); break;
             case 4: m = big("Tướng Ảnh Ma", 54, 110, 13, 600, 0x6633AA, 66); m.sk(SK_STUN, "Ám ảnh", 3); break;
             case 5: m = big("Yêu Vương", 56, 140, 13, 0, 0x990022, 74); m.sk(SK_HEAVY, "Hắc ám", 3); break;
-            default: m = big("Yêu Vương Khổng Lồ", 60, 200, 14, 0, 0x660011, 110); m.sk(SK_HEAVY, "Dậm đất", 3); break;
+            default: m = big("Yêu Vương Khổng Lồ", 60, 200, 19, 0, 0x660011, 110); m.sk(SK_HEAVY, "Dậm đất", 3); break;
         }
         return m;
     }

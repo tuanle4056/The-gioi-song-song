@@ -267,7 +267,7 @@ public class Story {
             "|Hoa chạy đuổi theo Tuấn trên con đê.",
             "Hoa|Tuấn! Đợi đã! Đừng nản lòng, ai cũng sợ cả. Quan trọng là...",
             "@img:18",
-            "|Rồi Tuấn ngồi ôm Hoa mà khóc.",
+            "|Hoa đỡ đòn chí mạng cho Tuấn rồi hy sinh. Tuấn chỉ biết ôm lấy Hoa rồi khóc.",
             "@bg:1",
             "@img:19",
             "|Ngày hôm sau, tại đám tang của Hoa, GVCN, các bạn học và mọi người đến viếng thăm.",
@@ -363,14 +363,14 @@ public class Story {
             "@st:6",
             "@heal:50",
             "|Tuấn đã mạnh hơn trước rất nhiều. Tướng Thiết Giáp gục ngã, mọi người tràn trề hy vọng.",
-            "Tướng Độc Nhện|Hừ, đừng đắc ý sớm! Đến lượt ta!",
+            "Tướng Độc Xà|Hừ, đừng đắc ý sớm! Đến lượt ta!",
             "@battle:2:" + S_GEN3 + ":0"
         },
         // 28 - TƯỚNG 3
         {
             "@st:7",
             "@heal:50",
-            "|Tướng Độc Nhện bị hạ gục.",
+            "|Tướng Độc Xà bị hạ gục.",
             "Tướng Hỏa Long|Lũ vô dụng! Để ta thiêu rụi tiểu tử này!",
             "@battle:3:" + S_GEN4 + ":0"
         },
@@ -406,17 +406,21 @@ public class Story {
         },
         // 32 - KẾT THÚC TRẬN CHIẾN, TRỞ VỀ THẾ GIỚI CŨ
         {
+            "@img:25",
             "|Hai bên đánh nhau một hồi long trời lở đất, và cuối cùng Tuấn đã đánh bại Yêu Vương.",
             "|Mọi người vỗ tay hoan hô. Tuấn quay lại nhìn mọi người, khẽ mỉm cười rồi ngất đi.",
             "@love:0",
+            "@img:0",
             "@bg:1",
             "|...",
             "@st:11",
             "@map:0:7:6",
             "@bg:0",
+            "@img:22",
             "|Tuấn tỉnh dậy, thấy mình vẫn đang đứng trên đường. Một chiếc xe tải lao thẳng đến!",
-            "@flash",
+            "@img:26",
             "|Tuấn lập tức nhảy vọt ra sau, tránh được chiếc xe.",
+            "@img:0",
             "|Vừa hoàn hồn, cậu nhìn quanh. Quang cảnh thật quen thuộc... cậu đã quay về thế giới của mình!",
             "Tuấn|Quãng thời gian vừa rồi là thật hay mơ? Không biết ở thế giới kia mọi người sao rồi...",
             "|Đang mông lung thì từ đằng xa, Tuấn thấy Hoa đang đi một mình. Cậu vui đến chảy nước mắt. (Hãy đi về phía Hoa)"
@@ -431,6 +435,7 @@ public class Story {
         },
         // 34 - KẾT: CẢNH CUỐI
         {
+            "@img:23",
             "|Lần này theo phản xạ, Tuấn né được cú đấm, đá văng một tên rồi đánh cho cả bọn một trận tơi bời. Chúng sợ quá chạy hết.",
             "|Tuấn quay lại đỡ Hoa dậy.",
             "Tuấn|Hoa, cậu có sao không?",
@@ -447,16 +452,20 @@ public class Story {
             "|Tuấn lại gượng dậy lao vào, rồi lại bị đánh bay. Mọi thứ mờ dần trong mắt cậu. Lần này cậu nằm gục, không đứng dậy nữa.",
             "|Mọi người chạy đến ôm lấy Tuấn, khóc thương cho cậu.",
             "@bg:1",
+            "@img:20",
             "|Không gian tinh thần hiện lên. Hoa xuất hiện, đẹp như một thiên thần.",
             "Hoa|Cậu đã làm rất tốt. Cậu là người mạnh mẽ nhất mà Hoa từng gặp.",
             "Hoa|Cậu đã dám hy sinh vì những người không thuộc về thế giới của cậu. Chỉ cần tập trung, hãy cảm nhận tình yêu thương của mọi người.",
+            "@img:21",
             "|Hoa mỉm cười rồi biến mất.",
             "@bg:0",
+            "@img:24",
             "|Tuấn mở mắt, thấy mọi người đang cầu nguyện cho mình. Cậu hít sâu, cảm nhận tình yêu của mọi người.",
             "|Một luồng khí tức vô cùng lớn chảy từ mọi người, tập trung vào Tuấn.",
             "@flash",
             "@flash",
             "|Tuấn đứng dậy, người tỏa khói, hai nắm đấm bừng cháy! [Sức mạnh bùng cháy: ATK x1,4, DEF x1,25, hồi 4% HP mỗi lượt, tốn ít MP hơn]",
+            "@img:0",
             "@love:1"
         },
         // 36.. - HỘI THOẠI NPC

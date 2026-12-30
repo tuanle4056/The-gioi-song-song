@@ -1765,7 +1765,7 @@ public class Game extends GameCanvas implements Runnable {
         } else if (cmd.equals("img")) {
             cutImg = toInt(a[1]);
             imgT = 0;
-            if (cutImg == 7) Sound.sfx(6);
+            if (cutImg == 7 || cutImg == 22) Sound.sfx(6);
         } else if (cmd.equals("map")) {
             warp(toInt(a[1]), toInt(a[2]), toInt(a[3]));
         } else if (cmd.equals("st")) {
@@ -3146,7 +3146,7 @@ public class Game extends GameCanvas implements Runnable {
     private void drawCut(Graphics g) {
         if (cutImg > 0) {
             Scenes.draw(g, cutImg, w, h, imgT);
-            if ((cutImg == 7 && imgT < 3600) || (cutImg == 18 && imgT < 12800)) return; // chiếu hết clip mới hiện chữ
+            if ((cutImg == 7 && imgT < 3600) || (cutImg == 18 && imgT < 12800) || (cutImg == 22 && imgT < 1400) || (cutImg == 26 && imgT < 2800)) return; // chiếu hết clip mới hiện chữ
         } else if (cutBg == 1) {
             g.setColor(0x000000);
             g.fillRect(0, 0, w, h);
@@ -3563,30 +3563,28 @@ public class Game extends GameCanvas implements Runnable {
     }
 
     private void drawBoss(Graphics g) {
-        // màu: 0 da, 1 tối, 2 đen, 3 đỏ, 4 vàng, 5 răng, 6 sừng
-        int[][] face = {
-            {1,6, 14,0,22,42,40,26}, {1,6, 82,0,74,42,56,26}, {0,0, 48,50,32,34}, {1,0, 20,58,76,58,48,95},
-            {1,0, 2,40,24,44,22,62}, {1,0, 94,40,72,44,74,62}, {1,1, 20,32,44,48,22,42}, {1,1, 76,32,52,48,74,42},
-            {1,4, 24,44,43,51,28,52}, {1,4, 72,44,53,51,68,52}, {1,3, 33,46,36,52,30,49}, {1,3, 63,46,60,52,66,49},
-            {1,1, 44,60,52,60,48,50}, {1,2, 18,62,78,62,48,88}, {1,3, 30,72,66,72,48,85},
-            {1,5, 22,63,29,64,27,73}, {1,5, 32,64,39,65,36,72}, {1,5, 43,65,53,65,48,73}, {1,5, 57,65,64,64,60,72},
-            {1,5, 67,64,74,63,69,73}, {1,5, 37,82,43,84,41,75}, {1,5, 59,82,53,84,55,75}
-        };
-        int el = (tick - endAt + 1000000) % 1000000, size = h - 16;
+        int el = (tick - endAt + 1000000) % 1000000;
         g.setColor(0x000000);
         g.fillRect(0, 0, w, h);
         if (el < 800) return;
-        if (boss == null) {
-            int[] pal = {0x6A2A4A, 0x2A0A20, 0x0A0008, 0xD01818, 0xFFE020, 0xF0E8D0, 0x8A7A60};
-            boss = Image.createRGBImage(MonsterArt.raster(face, pal, size, size, 96, 96), size, size, true);
+        Image im = Scenes.endBoss();
+        if (im == null) return;
+        boolean laugh = el > 4200;
+        if (laugh) { // quầng đỏ đập theo tiếng cười
+            int r = 90 + (el / 120 % 4) * 8;
+            g.setColor(0x380008);
+            g.fillArc(w / 2 - r, h / 2 - r, r * 2, r * 2, 0, 360);
         }
-        int x = (w - size) / 2, y = 8 + (el > 5000 ? (el / 90 & 1) * 2 : 0);
-        g.drawImage(boss, x, y, TL);
-        g.setColor(0x000000);
-        int dark = 8 - (el - 800) / 400; // hiện dần qua các vạch tối
-        for (int i = 0; dark > 0 && i < h; i += 8) g.fillRect(0, i, w, dark);
-        if (el > 4200) {
-            g.setColor(0xCC2222);
+        int x = (w - im.getWidth()) / 2 + (laugh ? (el / 70 % 3 - 1) * 2 : 0);
+        int y = h - im.getHeight() - 2 + (laugh ? (el / 140 & 1) * 5 : 0);
+        Scenes.fadeIn(g, im, x, y, Math.min(255, (el - 800) / 13));
+        if (laugh) {
+            g.setFont(big);
+            g.setColor(0xFF2222);
+            g.drawString("HA HA", 8 + (el / 90 & 1) * 3, 20, TL);
+            if (el > 5000) g.drawString("HA HA HA", w - 8, 48 + (el / 110 & 1) * 3, Graphics.TOP | Graphics.RIGHT);
+            g.setFont(font);
+            g.setColor(0xFFFFFF);
             drawCenter(g, "Khà khà khà...", h - font.getHeight() - 2);
         }
     }
@@ -3599,6 +3597,12 @@ public class Game extends GameCanvas implements Runnable {
         int fh = font.getHeight();
         g.setColor(0x101830);
         g.fillRect(0, 0, w, h);
+        Image back = Scenes.endBack();
+        if (back != null) {
+            g.drawImage(back, (w - back.getWidth()) / 2, (h - back.getHeight()) / 2, TL);
+            Scenes.glassBox(g, h / 4 - 8, w, h / 2 + 30);
+            Scenes.glassBox(g, h / 4 - 8, w, h / 2 + 30);
+        }
         g.setFont(big);
         g.setColor(0xFFDD33);
         drawCenter(g, "HẾT", h / 4);
